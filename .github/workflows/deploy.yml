@@ -1,0 +1,69 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  # Only main publishes: a manual run on another branch still verifies but never deploys.
+  build:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      # A malformed id would silently ship the fallback block; fail instead. The value comes in via
+      # env, never interpolated into the script.
+      - name: Check Formspree form id
+        env:
+          FORM_ID: ${{ vars.PUBLIC_FORMSPREE_FORM_ID }}
+        run: |
+          if [[ -n "$FORM_ID" && ! "$FORM_ID" =~ ^[A-Za-z0-9]+$ ]]; then
+            echo "::error::PUBLIC_FORMSPREE_FORM_ID must be letters and digits only (the part after /f/)."
+            exit 1
+          fi
+      - name: Build
+        run: npm run build
+        env:
+          # Actions repository variable (public by design, not a secret). Empty: fallback block.
+          PUBLIC_FORMSPREE_FORM_ID: ${{ vars.PUBLIC_FORMSPREE_FORM_ID }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,26 +1,54 @@
-# Landing Page - InnovaCode
+# InnovaCode website
 
-> My personal landing page built with [Jekyll](http://jekyllrb.com/).
+The website of InnovaCode, a software consultancy based in Recife, Brazil: AI engineering and LLM integration, forward deployed engineering, delivery acceleration and technical advisory.
+
+It is a static [Astro](https://astro.build) site, served by GitHub Pages at https://innovacode-io.github.io.
 
 ## Requirements
 
-- [Git](http://git-scm.com/downloads);
-- [Ruby](http://www.ruby-lang.org/pt/downloads/);
-- [Jekyll](http://jekyllrb.com/);
+- Node 24 (version pinned in [.nvmrc](.nvmrc); run `nvm use`)
+- npm
 
-## Usage
+## Setup
 
-Run this blog in your local host with the following steps:
+```sh
+npm ci
+npx playwright install chromium webkit
+```
 
-    1. First, you need to execute the command bellow to:
-     - Clone the repository
-     - Access the generated folder
-     - Run `jekyll serve` or `jekyll serve -w`
+## Commands
 
-    git clone git@github.com:innovacode-io/innovacode-io.github.io.git
+| Command            | What it does                                                                 |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `npm run dev`      | Dev server with hot reload.                                                  |
+| `npm run build`    | Build the static site into `dist/`.                                          |
+| `npm test`         | Unit tests (Vitest).                                                         |
+| `npm run test:e2e` | Build and run end-to-end tests (Playwright).                                 |
+| `npm run verify`   | Every gate: lint, format check, typecheck, tests, build, e2e, Lighthouse CI. |
 
-> If you have some performance problems in markdown compile task, please use `jekyll serve --watch --limit_posts <number-of-posts-for-compile-using-watch>`. If you're using Jekyll >= 3.0 run `jekyll serve --incremental` command for a better feedback time
+The full list is in [AGENTS.md](AGENTS.md#commands).
 
-## Contribute
+## Deploy
 
-Feel free to [contribute](https://github.com/innovacode-io/innovacode-io.github/pulls) with this project or leave a [suggestion](https://github.com/innovacode-io/innovacode-io.github/issues).
+Pushing to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml): the CI gates, then the build, then deployment to GitHub Pages. Pull requests run [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+One-time setup for the repository owner:
+
+- Settings › Pages › Source: **GitHub Actions**.
+- Settings › Pages › Custom domain: leave empty (remove any existing one).
+- Settings › Environments › `github-pages` › Deployment branches and tags: allow only `main`.
+- Create the Formspree form and set its id as the `PUBLIC_FORMSPREE_FORM_ID` Actions variable: see [Form id and fallback](docs/contact-form.md#form-id-and-fallback) and [Formspree settings](docs/contact-form.md#formspree-settings).
+- In Google Search Console, add a URL-prefix property for `https://innovacode-io.github.io/` and submit the sitemap: see [Search Console](docs/seo-analytics.md#search-console).
+- Optional: set `contactEmail` in [src/config/site.ts](src/config/site.ts) to show an email address next to the GitHub link in the contact fallback and error messages.
+
+## Environment
+
+| Variable                   | Where                                    | Purpose                                                                           |
+| -------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- |
+| `PUBLIC_FORMSPREE_FORM_ID` | Repository Actions variable (not secret) | Formspree form id for the contact form. Unset: a fallback contact block is shown. |
+
+See [docs/contact-form.md](docs/contact-form.md).
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) for rules and gates, and [docs/README.md](docs/README.md) to find the doc, code and tests for each area. Run `npm run verify` before opening a pull request.

@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+
+/*
+ * Design direction A, "Terminal Noir" (docs/intro-animation.md). Dark only.
+ * Contrast on --color-bg: ink 17:1, ink-2 11:1, muted 6.8:1, accent 8.9:1, danger 8.8:1 (all AA for
+ * body text).
+ */
+@theme {
+  --color-bg: #07090b;
+  --color-surface: #0b0f12;
+  --color-surface-2: #0a0d10;
+  --color-line: #1d272e;
+  --color-line-soft: #141b20;
+  --color-line-strong: #2a363e;
+  /* Form field borders: at least 3:1 on surface and surface-2 (WCAG 1.4.11). */
+  --color-line-field: #5b6a73;
+  --color-grid: #11181d;
+  --color-ink: #e8edf0;
+  --color-ink-2: #b7c3ca;
+  --color-muted: #8a979f;
+  --color-accent: #19c2c2;
+  --color-accent-hover: #3fd6d6;
+  --color-focus: #19c2c2;
+  /* Contact form field errors. */
+  --color-danger: #ff8f87;
+
+  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale: text-display (h1), text-h2, text-h3, text-h3-sm, text-body, text-label, text-meta. */
+  --text-display: clamp(36px, 4.4vw, 60px);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-h2: clamp(30px, 3vw, 42px);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: 24px;
+  --text-h3--line-height: 1.2;
+  --text-h3-sm: 22px;
+  --text-h3-sm--line-height: 1.2;
+  --text-body: 17px;
+  --text-body--line-height: 1.55;
+  --text-label: 14px;
+  --text-meta: 13px;
+
+  /* Layout: max-w-page container, py-section vertical rhythm, max-w-heading for long h2s. */
+  --container-page: 1240px;
+  --container-heading: 720px;
+  --spacing-section: 88px;
+  --spacing-gutter: 24px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    /* Keeps anchored section tops clear of the sticky header (taller when the nav wraps). */
+    scroll-padding-top: 120px;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 80px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-bg);
+    background-image:
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 64px 64px;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Skip-link target: focus lands here programmatically; the container itself needs no ring. */
+  main:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  /* Bordered surface used by the terminal, service, engagement and process cards. */
+  .card {
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    border-radius: 6px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--color-accent);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+
+  .btn-primary {
+    color: var(--color-bg);
+    background-color: var(--color-accent);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  .btn-ghost {
+    color: var(--color-ink);
+    background-color: transparent;
+    border-color: var(--color-line-strong);
+  }
+
+  .btn-ghost:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Contact form input and textarea (docs/contact-form.md). */
+  .field {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--color-line-field);
+    border-radius: 4px;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .field:focus {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  .btn:disabled {
+    cursor: progress;
+    opacity: 0.75;
+  }
+
+  /* Mono section eyebrow, e.g. "// services". */
+  .label {
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--color-accent);
+  }
+
+  /* Plain text link: ink, teal on hover. */
+  .link {
+    color: var(--color-ink);
+    transition: color 0.15s;
+  }
+
+  .link:hover {
+    color: var(--color-accent);
+  }
+
+  /* Underlined accent link inside running text (axe link-in-text-block). */
+  .link-inline {
+    color: var(--color-accent);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-accent) 50%, transparent);
+    text-underline-offset: 4px;
+  }
+
+  .link-inline:hover {
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+/* Consent bar (src/components/ConsentBanner.astro) is fixed to the bottom: while it shows, pad the
+   page end so the footer can scroll clear of it, and keep focused elements scrolled above it
+   (scroll-padding-bottom: bar height plus 16px; WCAG 2.4.11 focus not obscured). */
+@layer base {
+  body:has(> [data-consent-banner]:not([hidden])) {
+    padding-bottom: 136px;
+  }
+
+  html:has(> body > [data-consent-banner]:not([hidden])) {
+    scroll-padding-bottom: 152px;
+  }
+
+  @media (min-width: 768px) {
+    body:has(> [data-consent-banner]:not([hidden])) {
+      padding-bottom: 80px;
+    }
+
+    html:has(> body > [data-consent-banner]:not([hidden])) {
+      scroll-padding-bottom: 96px;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+dist
+dist-nofs
+.astro
+node_modules
+package-lock.json
+public/google*.html
+playwright-report
+test-results
+src/assets/logo.svg

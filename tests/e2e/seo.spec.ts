@@ -1,0 +1,163 @@
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import { DEAD_DOMAIN } from '../unit/dead-domain';
+
+const ORIGIN = 'https://innovacode-io.github.io';
+
+async function text(request: APIRequestContext, path: string): Promise<string> {
+  const response = await request.get(path);
+  expect(response.status(), path).toBe(200);
+  return response.text();
+}
+
+test.describe('SEO metadata', () => {
+  test('home page has canonical, Open Graph and Twitter tags on the GitHub Pages origin', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const head = page.locator('head');
+    await expect(head.locator('link[rel="canonical"]')).toHaveAttribute('href', `${ORIGIN}/`);
+    await expect(head.locator('meta[property="og:url"]')).toHaveAttribute('content', `${ORIGIN}/`);
+    await expect(head.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+    await expect(head.locator('meta[property="og:site_name"]')).toHaveAttribute(
+      'content',
+      'InnovaCode',
+    );
+    await expect(head.locator('meta[property="og:title"]')).toHaveAttribute('content', /\S/);
+    await expect(head.locator('meta[property="og:description"]')).toHaveAttribute('content', /\S/);
+    await expect(head.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      `${ORIGIN}/og.png`,
+    );
+    await expect(head.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      'content',
+      '1200',
+    );
+    await expect(head.locator('meta[property="og:image:height"]')).toHaveAttribute(
+      'content',
+      '630',
+    );
+    await expect(head.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /\S/);
+    await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      'content',
+      'summary_large_image',
+    );
+    await expect(head.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#07090b');
+    await expect(head.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(head.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
+      'href',
+      '/favicon.svg',
+    );
+    await expect(head.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);
+    await expect(head.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/manifest.webmanifest',
+    );
+  });
+
+  test('the Open Graph image is a 1200x630 PNG served from the site', async ({ request }) => {
+    const response = await request.get('/og.png');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('image/png');
+    const body = await response.body();
+    expect(body.subarray(1, 4).toString('latin1')).toBe('PNG');
+    expect(body.readUInt32BE(16)).toBe(1200);
+    expect(body.readUInt32BE(20)).toBe(630);
+    expect(body.length).toBeLessThan(200 * 1024);
+  });
+
+  test('JSON-LD describes the organisation and website on the new origin', async ({ page }) => {
+    await page.goto('/');
+    const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(scripts).toHaveLength(1);
+    const data = JSON.parse(scripts[0]) as {
+      '@context': string;
+      '@graph': { '@type': string; name: string; url: string; logo?: string; sameAs?: string[] }[];
+    };
+    expect(data['@context']).toBe('https://schema.org');
+    const organization = data['@graph'].find((node) => node['@type'] === 'Organization');
+    const website = data['@graph'].find((node) => node['@type'] === 'WebSite');
+    expect(organization).toMatchObject({
+      name: 'InnovaCode',
+      url: `${ORIGIN}/`,
+      sameAs: ['https://github.com/innovacode-io'],
+    });
+    expect(organization?.logo).toMatch(new RegExp(`^${ORIGIN}/`));
+    expect(website).toMatchObject({ name: 'InnovaCode', url: `${ORIGIN}/` });
+  });
+
+  test('the 404 page is noindex and has no canonical', async ({ page }) => {
+    await page.goto('/this-page-does-not-exist');
+    await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('head link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('head meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
+  });
+});
+
+test.describe('crawler files', () => {
+  test('robots.txt allows crawling and points at the sitemap index', async ({ request }) => {
+    const robots = await text(request, '/robots.txt');
+    expect(robots).toMatch(/^User-agent: \*$/m);
+    expect(robots).toMatch(/^Allow: \/$/m);
+    expect(robots).toMatch(/^Disallow: \/google07822d7b5554a80a\.html$/m);
+    expect(robots).toMatch(new RegExp(`^Sitemap: ${ORIGIN}/sitemap-index\\.xml$`, 'm'));
+  });
+
+  test('the sitemap lists the home page on the new origin and not the 404 page', async ({
+    request,
+  }) => {
+    const index = await text(request, '/sitemap-index.xml');
+    const sitemaps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    expect(sitemaps.length).toBeGreaterThan(0);
+    const pages: string[] = [];
+    for (const sitemap of sitemaps) {
+      expect(sitemap.startsWith(`${ORIGIN}/`)).toBe(true);
+      const xml = await text(request, new URL(sitemap).pathname);
+      pages.push(...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]));
+    }
+    expect(pages).toContain(`${ORIGIN}/`);
+    expect(pages.filter((url) => url.includes('404'))).toEqual([]);
+  });
+
+  test('the web app manifest parses', async ({ request }) => {
+    const manifest = JSON.parse(await text(request, '/manifest.webmanifest')) as {
+      name: string;
+      start_url: string;
+      background_color: string;
+      theme_color: string;
+      icons: { src: string; sizes: string; type: string }[];
+    };
+    expect(manifest.name).toBe('InnovaCode');
+    expect(manifest.start_url).toBe('/');
+    expect(manifest.background_color).toBe('#07090b');
+    expect(manifest.theme_color).toBe('#07090b');
+    expect(manifest.icons).toContainEqual({
+      src: '/favicon.svg',
+      sizes: 'any',
+      type: 'image/svg+xml',
+    });
+    expect((await request.get('/favicon.svg')).status()).toBe(200);
+  });
+
+  test('no served text file mentions the retired domain', async ({ request }) => {
+    const paths = [
+      '/',
+      '/404.html',
+      '/robots.txt',
+      '/sitemap-index.xml',
+      '/sitemap-0.xml',
+      '/manifest.webmanifest',
+      '/favicon.svg',
+    ];
+    const home = await text(request, '/');
+    paths.push(
+      ...[...home.matchAll(/(?:href|src)="(\/_astro\/[^"]+\.(?:css|js))"/g)].map((m) => m[1]),
+    );
+    const offenders: string[] = [];
+    for (const path of paths) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBeLessThan(400);
+      if (DEAD_DOMAIN.test(await response.text())) offenders.push(path);
+    }
+    expect(offenders).toEqual([]);
+  });
+});

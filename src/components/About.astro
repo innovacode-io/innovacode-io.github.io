@@ -1,0 +1,28 @@
+---
+import { site } from '../config/site';
+---
+
+<section id="about" aria-labelledby="about-title" class="border-t border-line-soft">
+  <div class="mx-auto flex max-w-page flex-wrap gap-x-16 gap-y-8 px-gutter py-section">
+    <div class="flex-[1_1_380px]">
+      <p class="label">// about</p>
+      <h2 id="about-title" class="text-h2 font-semibold">
+        A small senior studio. You talk to the people who build.
+      </h2>
+    </div>
+    <div class="flex-[1_1_480px] text-ink-2">
+      <p class="mb-4">
+        InnovaCode started in Recife, Brazil, and works remotely with teams across time zones. No
+        account managers and no handoffs between sales and delivery: the engineers you meet are the
+        engineers who write the code.
+      </p>
+      <p>
+        We publish our open source work at{' '}
+        <a href={site.github} rel="noopener noreferrer" class="link-inline">
+          github.com/innovacode-io
+        </a>
+        .
+      </p>
+    </div>
+  </div>
+</section>

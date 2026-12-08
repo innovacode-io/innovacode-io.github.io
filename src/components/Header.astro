@@ -1,0 +1,33 @@
+---
+import { bookCall, nav } from '../config/site';
+---
+
+<a
+  href="#main"
+  class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+>
+  Skip to content
+</a>
+<header class="sticky top-0 z-10 border-b border-line-soft bg-bg/95">
+  <!-- Mobile: wordmark and button on the first row, links wrap to a second row. -->
+  <nav
+    aria-label="Main"
+    class="mx-auto flex max-w-page flex-wrap items-center gap-x-7 px-gutter py-1.5 md:py-3.5"
+  >
+    <a href="#top" class="link inline-flex min-h-11 items-center font-mono text-[15px] font-medium">
+      &lt;innovacode/&gt;
+    </a>
+    <ul class="order-last flex w-full flex-wrap gap-x-6 gap-y-2 text-[15px] md:order-none md:ml-auto md:w-auto">
+      {nav.map((item) => (
+        <li>
+          <a href={item.href} class="link inline-flex min-h-11 items-center">
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a href={bookCall.href} class="btn btn-primary ml-auto md:ml-0">
+      {bookCall.label}
+    </a>
+  </nav>
+</header>

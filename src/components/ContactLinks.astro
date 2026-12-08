@@ -1,0 +1,18 @@
+---
+// Fallback contact links (GitHub, plus email when site.contactEmail is set), shared by the contact
+// section fallback block and the contact form error messages (docs/contact-form.md).
+import { site } from '../config/site';
+---
+
+<a href={site.github} rel="noopener noreferrer" class="link-inline font-mono">
+  github.com/innovacode-io
+</a>
+{site.contactEmail ? (
+  <>
+    {' '}
+    or email{' '}
+    <a href={`mailto:${site.contactEmail}`} class="link-inline font-mono">
+      {site.contactEmail}
+    </a>
+  </>
+) : null}

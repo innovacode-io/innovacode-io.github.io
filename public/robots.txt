@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /google07822d7b5554a80a.html
+
+Sitemap: https://innovacode-io.github.io/sitemap-index.xml

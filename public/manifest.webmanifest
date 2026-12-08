@@ -1,0 +1,11 @@
+{
+  "name": "InnovaCode",
+  "short_name": "InnovaCode",
+  "description": "Software consultancy for AI engineering, forward deployed engineering and delivery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#07090b",
+  "theme_color": "#07090b",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

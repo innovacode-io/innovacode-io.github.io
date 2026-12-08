@@ -1,0 +1,28 @@
+---
+import ContactForm from './ContactForm.astro';
+import ContactLinks from './ContactLinks.astro';
+import { site } from '../config/site';
+---
+
+<section
+  id="contact"
+  aria-labelledby="contact-title"
+  class="border-t border-line-soft bg-surface-2"
+>
+  <div class="mx-auto max-w-page px-gutter py-section">
+    <p class="label">// contact</p>
+    <h2 id="contact-title" class="mb-8 text-h2 font-semibold">
+      Tell us what you are building.
+    </h2>
+    {/* Formspree form when an id is configured, else the fallback block (docs/contact-form.md). */}
+    {site.formspreeFormId ? (
+      <ContactForm formId={site.formspreeFormId} />
+    ) : (
+      <div class="card p-6" data-slot="contact-form">
+        <p class="text-ink-2">
+          Find us on GitHub at <ContactLinks />.
+        </p>
+      </div>
+    )}
+  </div>
+</section>

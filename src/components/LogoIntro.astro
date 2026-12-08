@@ -1,0 +1,30 @@
+---
+import Logo from './Logo.astro';
+---
+
+<div class="overflow-hidden rounded-md border border-line bg-surface">
+  <div
+    class="flex items-center gap-2 border-b border-line px-4 py-2 font-mono md:py-3 text-[13px] text-muted"
+    aria-hidden="true"
+  >
+    <span class="size-2.5 rounded-full bg-line-strong"></span>
+    <span class="size-2.5 rounded-full bg-line-strong"></span>
+    <span class="size-2.5 rounded-full bg-line-strong"></span>
+    <span class="ml-3">~/innovacode — zsh</span>
+  </div>
+  <div class="px-[clamp(20px,5vw,80px)] pt-[clamp(16px,5vw,72px)] pb-[clamp(16px,4vw,48px)]">
+    <p class="mb-3 font-mono text-sm text-muted md:mb-7" aria-hidden="true">
+      <span class="text-accent">$</span> innovacode --init
+    </p>
+    <Logo class="block h-auto w-full overflow-visible text-ink" />
+    <p class="mt-3 font-mono text-sm text-muted md:mt-7" aria-hidden="true">
+      <span class="text-accent">✓</span> ready · AI engineering · forward deployed · delivery
+    </p>
+  </div>
+</div>
+
+<script>
+  import { runIntro } from '../scripts/intro-controller';
+
+  runIntro();
+</script>

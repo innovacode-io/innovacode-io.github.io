@@ -1,0 +1,74 @@
+# AGENTS.md
+
+Guide for coding agents and contributors working in this repository.
+
+## Project
+
+A static [Astro](https://astro.build) site for InnovaCode, a software consultancy based in Recife, Brazil (AI engineering and LLM integration, forward deployed engineering, delivery acceleration, technical advisory). It is built and deployed by GitHub Actions to GitHub Pages at https://innovacode-io.github.io. The stack is deliberately free or low-cost: no server, no paid services beyond the Formspree free plan for the contact form.
+
+Start at the router in [docs/README.md](docs/README.md) to find the doc, code and tests for each area.
+
+## Stack
+
+- Astro 7 (static output), TypeScript
+- Tailwind CSS 4 via `@tailwindcss/vite`
+- Fonts: Space Grotesk and JetBrains Mono, self-hosted via Fontsource
+- Vitest (unit), Playwright + axe-core (e2e and accessibility), Lighthouse CI (performance budgets)
+- ESLint + Prettier
+- Node 24 (see [.nvmrc](.nvmrc)), npm
+- GitHub Actions ([ci.yml](.github/workflows/ci.yml), [deploy.yml](.github/workflows/deploy.yml)) and GitHub Pages
+- Formspree (contact form endpoint)
+- Google Analytics 4, loaded only after consent; `@astrojs/sitemap` for the sitemap
+
+## Commands
+
+| Command                | What it does                                                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`          | Start the Astro dev server with hot reload.                                                                                                                                                                                    |
+| `npm run build`        | Build the static site into `dist/`.                                                                                                                                                                                            |
+| `npm run preview`      | Serve `dist/` with `astro preview` for manual checks (needs a TTY; not used by e2e).                                                                                                                                           |
+| `npm run og`           | Regenerate `public/og.png` (1200x630 Open Graph image) with `scripts/generate-og.mjs`; commit the PNG.                                                                                                                         |
+| `npm run lint`         | Run ESLint on the whole repo.                                                                                                                                                                                                  |
+| `npm run format`       | Rewrite files with Prettier.                                                                                                                                                                                                   |
+| `npm run format:check` | Check formatting with Prettier without writing.                                                                                                                                                                                |
+| `npm run typecheck`    | Run `astro check` (TypeScript and Astro diagnostics).                                                                                                                                                                          |
+| `npm test`             | Run Vitest unit tests in `tests/unit/`.                                                                                                                                                                                        |
+| `npm run test:e2e`     | Build `dist/` (fake form id) and `dist-nofs/` (no form id), serve both with `scripts/serve-dist.mjs` and run Playwright tests in `tests/e2e/`.                                                                                 |
+| `npm run lhci`         | Build `dist/` (fake form id) and run Lighthouse CI (`lighthouserc.json`) with Playwright's Chromium via `scripts/lhci.mjs`; reports in `.lighthouseci/`. Chrome runs sandboxed; `--no-sandbox` is added only when `CI` is set. |
+| `npm run verify`       | Run every gate in CI order: lint, format:check, typecheck, test, build, test:e2e, lhci.                                                                                                                                        |
+
+First run: `npm ci && npx playwright install chromium webkit`.
+
+## Gates
+
+CI ([ci.yml](.github/workflows/ci.yml)) runs these in order; [deploy.yml](.github/workflows/deploy.yml) calls ci.yml first, so a red gate blocks the deploy. Only `main` deploys: a manual run on another branch runs the gates and skips the build and deploy jobs.
+
+| Gate                          | Passes when                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| lint, format:check, typecheck | No ESLint errors, Prettier clean, `astro check` clean.                                                                                                                                                                                                                                                                                                                                     |
+| test                          | Vitest unit tests green.                                                                                                                                                                                                                                                                                                                                                                   |
+| build                         | `astro build` succeeds.                                                                                                                                                                                                                                                                                                                                                                    |
+| test:e2e                      | Playwright green on `chromium-desktop` (1440x900), `mobile-chrome` (375x812), `webkit` (Desktop Safari, 1440x900) and `no-form-id`. `tests/e2e/perf.spec.ts` (Chromium only): first-load JS under 30 KB gzip, layout shift through intro and consent banner ≤ 0.02, no request off the site origin before consent.                                                                         |
+| lhci                          | Median of 3 Lighthouse runs (default mobile emulation, simulated throttling) on `/`: performance ≥ 0.9 (error) and ≥ 0.95 (warning), accessibility 1, best-practices ≥ 0.95, SEO 1, LCP ≤ 2000 ms, CLS ≤ 0.02, script transfer size ≤ 30 KB (`resource-summary:script:size`, gzip over lhci's compressed static server), total byte weight ≤ 250 KiB (256000 bytes; measured about 87 KB). |
+
+A budget that cannot be met is reported with the measured value and its cause; never loosen `lighthouserc.json` silently.
+
+## Rules
+
+- Tests first: write or extend the failing test, then change the code.
+- `npm run verify` must be green before opening any PR. CI runs the same gates.
+- No secrets in the repo. No `any`, no barrel files.
+- The Formspree form id comes only from the `PUBLIC_FORMSPREE_FORM_ID` env var, set as a repository Actions variable. It is public by design (it ends up in the HTML), so it is not a secret, but it is never hard-coded.
+- E2E tests must never call formspree.io. Specs import `test` from [tests/e2e/formspree.ts](tests/e2e/formspree.ts), whose automatic `formspreeGuard` fixture fails the test on any unmocked formspree.io request; mock it with `mockFormspree(page)` (`page.route`). The e2e build uses the fake id `testform123`.
+- Any new third-party origin (script, style, font, image, connect, form action) requires an update to the CSP policy in [src/lib/csp.ts](src/lib/csp.ts) and its test (how-to and meta-CSP limits in [docs/seo-analytics.md](docs/seo-analytics.md)). No `<style>` elements or `style=""` attributes: `style-src 'self'` blocks them.
+- Google Analytics loads only after consent ([src/scripts/analytics.ts](src/scripts/analytics.ts), key `ic:consent`). E2E tests must never call Google: specs that can load it import `test` from [tests/e2e/analytics-mock.ts](tests/e2e/analytics-mock.ts) (automatic `analyticsGuard`) and mock it with `mockAnalytics(page)`.
+- No inline scripts, except the intro boot snippet: `INTRO_BOOT_SNIPPET` in [src/lib/intro.ts](src/lib/intro.ts), inlined by `BaseLayout` (contract in [docs/intro-animation.md](docs/intro-animation.md)). It stays under 600 bytes and its hash goes into the CSP automatically (`buildCsp`). The JSON-LD block is `type="application/ld+json"` and does not execute. All other scripts are Astro-processed modules.
+- The retired custom domain must never appear anywhere in the repo. Tests enforce it ([tests/unit/no-legacy.test.ts](tests/unit/no-legacy.test.ts), matcher in [tests/unit/dead-domain.ts](tests/unit/dead-domain.ts)). The only site URL is https://innovacode-io.github.io.
+- E2E serves the build with [scripts/serve-dist.mjs](scripts/serve-dist.mjs), not `astro preview`, which detaches into the background without a TTY and leaves orphaned servers.
+- GitHub Pages source must be set to "GitHub Actions" (Settings › Pages), with no custom domain.
+- Page copy lives in typed arrays in `src/content/*` (services, engagement models, process); nav items and the ordered section ids live in `src/config/site.ts`. Every nav and CTA anchor must target an id in `sections` ([tests/unit/content.test.ts](tests/unit/content.test.ts)).
+- No invented claims: never add clients, logos, numbers, testimonials, credentials or founder names to the copy. Copy comes from the approved mockup or from the owner.
+- Styling uses the design tokens and the `.card`, `.btn`, `.btn-primary`, `.btn-ghost`, `.label`, `.link`, `.link-inline` (underlined accent link in running text) and `.field` patterns in `src/styles/global.css`; no new colours outside the `@theme` block. The landing sections ship no JavaScript; the only exception is the contact form enhancement in `src/scripts/contact-form.ts` (the form works without it).
+- External links carry `rel="noopener noreferrer"`; text links inside paragraphs stay underlined (axe `link-in-text-block`).
+- Docs live in `AGENTS.md` and `docs/` only.
+- Docs are in English and concise. Keep the [docs/README.md](docs/README.md) router in sync when adding an area or moving files; [tests/unit/docs.test.ts](tests/unit/docs.test.ts) checks it.
