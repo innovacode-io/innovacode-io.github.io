@@ -33,9 +33,11 @@ test.describe('landing page', () => {
     await expect(page.locator('#work article')).toHaveCount(3);
     await expect(page.locator('#work')).toContainText('understand');
     await expect(page.locator('#work')).toContainText('hand over');
+    await expect(page.locator('#about li')).toHaveCount(3);
+    await expect(page.locator('#about h3').first()).toHaveText('No account managers');
     await expect(page.locator('#contact h2')).toHaveText('Tell us what you are building.');
     await expect(page.locator('footer')).toContainText(
-      `© ${new Date().getFullYear()} InnovaCode · Recife, Brazil`,
+      `© ${new Date().getFullYear()} InnovaCode · Brazil · Working worldwide`,
     );
   });
 

@@ -11,7 +11,7 @@ import {
   ui,
 } from '../../src/i18n/ui';
 
-const ORIGIN = 'https://innovacode-io.github.io';
+const ORIGIN = 'https://innovacode.io';
 
 describe('locales', () => {
   it('has English as the default and Brazilian Portuguese as the second locale', () => {

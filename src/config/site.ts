@@ -3,7 +3,7 @@ import { parseFormId } from '../lib/contact';
 
 export const site = {
   name: 'InnovaCode',
-  url: 'https://innovacode-io.github.io',
+  url: 'https://innovacode.io',
   github: 'https://github.com/innovacode-io',
   /** Google Analytics 4 measurement id, loaded only after consent (docs/seo-analytics.md). */
   analyticsId: 'G-6PC38EYZKP',

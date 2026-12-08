@@ -6,7 +6,7 @@ import { mockAnalytics, test } from './analytics-mock';
 import { mockFormspree, settle } from './formspree';
 import { tabKeys } from './keyboard';
 
-const ORIGIN = 'https://innovacode-io.github.io';
+const ORIGIN = 'https://innovacode.io';
 const pt = ui['pt-br'];
 const en = ui.en;
 

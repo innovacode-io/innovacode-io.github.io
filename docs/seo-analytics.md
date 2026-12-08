@@ -2,7 +2,7 @@
 
 Contract for head metadata, crawler files, the analytics consent banner and the Content Security Policy. Code and tests are listed in the router in [docs/README.md](README.md).
 
-The only site URL is `https://innovacode-io.github.io` (`site.url` in [src/config/site.ts](../src/config/site.ts)). Every absolute URL below is built from it.
+The only site URL is `https://innovacode.io` (`site.url` in [src/config/site.ts](../src/config/site.ts)). Every absolute URL below is built from it.
 
 ## Metadata
 
@@ -10,7 +10,7 @@ The only site URL is `https://innovacode-io.github.io` (`site.url` in [src/confi
 
 - `<title>`, description, canonical (`site.url` + page path, e.g. `/` or `/pt-br/`). Title, description and image alt come from the page locale ([docs/i18n.md](i18n.md)).
 - hreflang: `<link rel="alternate">` for `en` (`/`), `pt-BR` (`/pt-br/`) and `x-default` (`/`) on every indexable page, from `alternates()` in [src/i18n/ui.ts](../src/i18n/ui.ts).
-- Open Graph: `og:type` website, `og:site_name`, `og:locale` (`en_US` or `pt_BR`) with `og:locale:alternate` for the other one, `og:title`, `og:description`, `og:url`, `og:image` (`https://innovacode-io.github.io/og.png`, 1200x630, with alt).
+- Open Graph: `og:type` website, `og:site_name`, `og:locale` (`en_US` or `pt_BR`) with `og:locale:alternate` for the other one, `og:title`, `og:description`, `og:url`, `og:image` (`https://innovacode.io/og.png`, 1200x630, with alt).
 - Twitter: `summary_large_image` with title, description, image and alt.
 - `theme-color` `#07090b`.
 - JSON-LD `@graph`: `Organization` (name, url, logo, `sameAs` the GitHub org), `WebSite` (`inLanguage` `["en", "pt-BR"]`) and, on indexable pages, `WebPage` (page URL and its `inLanguage`). It is a `<script type="application/ld+json">`, which never executes, so the CSP needs no hash for it. Keep it static.
@@ -20,7 +20,7 @@ The only site URL is `https://innovacode-io.github.io` (`site.url` in [src/confi
 
 | File                                                                        | Notes                                                                                                                                                                                                      |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [public/robots.txt](../public/robots.txt)                                   | Allow all, disallow the Search Console verification file, `Sitemap: https://innovacode-io.github.io/sitemap-index.xml`.                                                                                    |
+| [public/robots.txt](../public/robots.txt)                                   | Allow all, disallow the Search Console verification file, `Sitemap: https://innovacode.io/sitemap-index.xml`.                                                                                              |
 | `sitemap-index.xml`, `sitemap-0.xml`                                        | Built by `@astrojs/sitemap` in [astro.config.mjs](../astro.config.mjs) from `site`: `/` and `/pt-br/`, each with `xhtml:link` hreflang alternates (`i18n` option). The 404 page is left out automatically. |
 | [public/manifest.webmanifest](../public/manifest.webmanifest)               | Name, `start_url` `/`, `display` browser, colours `#07090b`, `favicon.svg` icon (`sizes` any).                                                                                                             |
 | [public/favicon.svg](../public/favicon.svg)                                 | Brackets mark from the logo with the teal cursor; `favicon.ico` stays as the fallback.                                                                                                                     |
@@ -33,7 +33,7 @@ The only site URL is `https://innovacode-io.github.io` (`site.url` in [src/confi
 
 ## Search Console
 
-The verification file is kept for the old property. The owner must add a URL-prefix property for `https://innovacode-io.github.io/` in Search Console (verify it with the same HTML file or a new one in `public/`) and submit `https://innovacode-io.github.io/sitemap-index.xml`.
+The verification file is kept for the old property. The owner adds a Domain property for `innovacode.io` in Search Console, verifies it with the `TXT` record Google shows (added at the registrar, [domain.md](domain.md)) and submits `https://innovacode.io/sitemap-index.xml`.
 
 ## Analytics consent
 
@@ -79,14 +79,14 @@ Meta CSP limitations (GitHub Pages has no custom headers):
 ## Tests
 
 - Unit: [tests/unit/consent.test.ts](../tests/unit/consent.test.ts) (default, round-trip, corrupt and throwing storage); [tests/unit/csp.test.ts](../tests/unit/csp.test.ts) (boot snippet hash, `script-src` limited to self, the hash and `https://www.googletagmanager.com/gtag/`, no unsafe keywords, Formspree and Google origins, meta-ignored directives absent).
-- E2E: [tests/e2e/seo.spec.ts](../tests/e2e/seo.spec.ts) (head tags, OG image, JSON-LD, 404 noindex, robots, sitemap with both locales and hreflang alternates, manifest, no retired domain in served files); hreflang, `og:locale` and JSON-LD `inLanguage` per locale in [tests/e2e/i18n.spec.ts](../tests/e2e/i18n.spec.ts); [tests/e2e/analytics.spec.ts](../tests/e2e/analytics.spec.ts) (no GA before consent, accept, decline, persistence, keyboard, "Privacy choices", blocked gtag.js removed with no page error and config queued once, consent default denied before config, revoke sets the opt-out flag, queues a denied consent update and removes `_ga` and `_gcl_au` cookies, a decline or cleared choice in another tab stops analytics, "Privacy choices" on the 404 page, no overlap with the hero headline or CTA at every viewport, keyboard focus scrolled above the bar); [tests/e2e/csp.spec.ts](../tests/e2e/csp.spec.ts) (CSP position, every inline script hashed, no `<style>` or `style=`, zero violations and console errors across intro, consent and contact form, on `/` and `/pt-br/`).
+- E2E: [tests/e2e/seo.spec.ts](../tests/e2e/seo.spec.ts) (head tags, OG image, JSON-LD, 404 noindex, robots, sitemap with both locales and hreflang alternates, manifest, no link to the GitHub Pages default host in served files); hreflang, `og:locale` and JSON-LD `inLanguage` per locale in [tests/e2e/i18n.spec.ts](../tests/e2e/i18n.spec.ts); [tests/e2e/analytics.spec.ts](../tests/e2e/analytics.spec.ts) (no GA before consent, accept, decline, persistence, keyboard, "Privacy choices", blocked gtag.js removed with no page error and config queued once, consent default denied before config, revoke sets the opt-out flag, queues a denied consent update and removes `_ga` and `_gcl_au` cookies, a decline or cleared choice in another tab stops analytics, "Privacy choices" on the 404 page, no overlap with the hero headline or CTA at every viewport, keyboard focus scrolled above the bar); [tests/e2e/csp.spec.ts](../tests/e2e/csp.spec.ts) (CSP position, every inline script hashed, no `<style>` or `style=`, zero violations and console errors across intro, consent and contact form, on `/` and `/pt-br/`).
 - Google is never called: specs that can load GA import `test` from [tests/e2e/analytics-mock.ts](../tests/e2e/analytics-mock.ts), whose automatic `analyticsGuard` fixture aborts and fails on any unmocked googletagmanager.com / google-analytics.com request (it also includes the Formspree guard). `mockAnalytics(page)` fulfils them with an empty script.
 
 ## Post-deploy check
 
 Tests never load the real gtag.js, so check production by hand after a deploy that touches analytics or the CSP:
 
-1. Open https://innovacode-io.github.io in a private window with the browser console open, accept analytics and browse the page.
+1. Open https://innovacode.io in a private window with the browser console open, accept analytics and browse the page.
 2. The console shows zero CSP violations (`Refused to load …` / `Refused to connect …`).
 3. The visit shows up in GA4 › Reports › Realtime within a minute or two.
 

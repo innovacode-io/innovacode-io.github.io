@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { DEAD_DOMAIN } from '../unit/dead-domain';
+import { OLD_ORIGIN, SITE_ORIGIN } from '../unit/old-origin';
 
-const ORIGIN = 'https://innovacode-io.github.io';
+const ORIGIN = SITE_ORIGIN;
 
 async function text(request: APIRequestContext, path: string): Promise<string> {
   const response = await request.get(path);
@@ -146,7 +146,7 @@ test.describe('crawler files', () => {
     expect((await request.get('/favicon.svg')).status()).toBe(200);
   });
 
-  test('no served text file mentions the retired domain', async ({ request }) => {
+  test('no served text file links to the GitHub Pages default host', async ({ request }) => {
     const paths = [
       '/',
       '/pt-br/',
@@ -165,7 +165,7 @@ test.describe('crawler files', () => {
     for (const path of paths) {
       const response = await request.get(path);
       expect(response.status(), path).toBeLessThan(400);
-      if (DEAD_DOMAIN.test(await response.text())) offenders.push(path);
+      if (OLD_ORIGIN.test(await response.text())) offenders.push(path);
     }
     expect(offenders).toEqual([]);
   });

@@ -63,7 +63,7 @@ User input is never written back into the DOM.
 ## Formspree settings
 
 - Free plan: about 50 submissions per month.
-- Restrict the form to the domain `innovacode-io.github.io` (Form settings › Restrict to domain).
+- Restrict the form to the domain `innovacode.io` (Form settings › Restrict to domain).
 - Disable reCAPTCHA for the form: AJAX submissions fail with it on. The honeypot and Formspree's own spam filtering stay on.
 - `formspree.io` is allowed in the CSP (`form-action` and `connect-src`) in [src/lib/csp.ts](../src/lib/csp.ts) ([docs/seo-analytics.md](seo-analytics.md)).
 

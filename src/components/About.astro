@@ -1,5 +1,6 @@
 ---
 import { site } from '../config/site';
+import { principles } from '../content/about';
 import { ui, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -28,5 +29,13 @@ const t = ui[locale];
         .
       </p>
     </div>
+    <ul class="grid basis-full grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
+      {principles[locale].map((principle) => (
+        <li class="card flex flex-col gap-2.5 p-7">
+          <h3 class="text-h3-sm font-semibold">{principle.title}</h3>
+          <p class="text-ink-2">{principle.body}</p>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
