@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookCall, nav, sections } from '../../src/config/site';
+import { principles } from '../../src/content/about';
 import { engagements, processSteps } from '../../src/content/engagements';
 import { services } from '../../src/content/services';
 import { locales, ui } from '../../src/i18n/ui';
@@ -115,5 +116,51 @@ describe('sections and navigation', () => {
   it('points Book a call at the contact section', () => {
     expect(bookCall.href).toBe('#contact');
     expect(ui.en[bookCall.label]).toBe('Book a call');
+  });
+});
+
+describe('about principles', () => {
+  it('has three principles with a title and body in every locale', () => {
+    for (const locale of locales) {
+      expect(principles[locale]).toHaveLength(3);
+      for (const { title, body } of principles[locale]) {
+        expect(title.trim()).not.toBe('');
+        expect(body.trim()).not.toBe('');
+      }
+    }
+  });
+
+  it('states the direct line to the engineers and the absence of a sales handoff', () => {
+    expect(principles.en.map(({ title }) => title)).toEqual([
+      'No account managers',
+      'No handoff from sales to delivery',
+      'Built to hand over',
+    ]);
+  });
+
+  it('translates every principle', () => {
+    principles['pt-br'].forEach(({ title, body }, index) => {
+      expect(title).not.toBe(principles.en[index].title);
+      expect(body).not.toBe(principles.en[index].body);
+    });
+  });
+});
+
+describe('positioning', () => {
+  const copy = (locale: (typeof locales)[number]) =>
+    JSON.stringify([ui[locale], services[locale], engagements[locale], principles[locale]]);
+
+  it('names the country, never the city or state', () => {
+    for (const locale of locales) expect(copy(locale)).not.toMatch(/Recife|Pernambuco/);
+    expect(ui.en['footer.location']).toBe('Brazil · Working worldwide');
+    expect(ui['pt-br']['footer.location']).toBe('Brasil · Atuação global');
+  });
+
+  it('speaks to small and mid-sized companies without calling InnovaCode small', () => {
+    expect(ui.en['hero.body']).toMatch(/small and mid-sized companies/);
+    expect(ui['pt-br']['hero.body']).toMatch(/pequeno e médio porte/);
+    for (const locale of locales) {
+      expect(ui[locale]['about.title']).not.toMatch(/small|pequen/i);
+    }
   });
 });

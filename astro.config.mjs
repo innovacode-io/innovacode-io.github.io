@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://innovacode-io.github.io',
+  site: 'https://innovacode.io',
   output: 'static',
   // English at /, Brazilian Portuguese at /pt-br/ (docs/i18n.md). Mirrors src/i18n/ui.ts.
   i18n: {

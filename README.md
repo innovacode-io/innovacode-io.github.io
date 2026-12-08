@@ -1,8 +1,8 @@
 # InnovaCode website
 
-The website of InnovaCode, a software consultancy based in Recife, Brazil: AI engineering and LLM integration, forward deployed engineering, delivery acceleration and technical advisory.
+The website of InnovaCode, a senior engineering consultancy based in Brazil, for small and mid-sized companies: AI engineering and LLM integration, forward deployed engineering, delivery acceleration and technical advisory.
 
-It is a static [Astro](https://astro.build) site, served by GitHub Pages at https://innovacode-io.github.io in English (`/`) and Brazilian Portuguese (`/pt-br/`); see [docs/i18n.md](docs/i18n.md).
+It is a static [Astro](https://astro.build) site, served by GitHub Pages at https://innovacode.io in English (`/`) and Brazilian Portuguese (`/pt-br/`); see [docs/i18n.md](docs/i18n.md).
 
 ## Requirements
 
@@ -35,10 +35,10 @@ Pushing to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.y
 One-time setup for the repository owner:
 
 - Settings › Pages › Source: **GitHub Actions**.
-- Settings › Pages › Custom domain: leave empty (remove any existing one).
+- Settings › Pages › Custom domain: `innovacode.io`, then "Enforce HTTPS" once the certificate is issued. DNS records: [docs/domain.md](docs/domain.md).
 - Settings › Environments › `github-pages` › Deployment branches and tags: allow only `main`.
 - Create the Formspree form and set its id as the `PUBLIC_FORMSPREE_FORM_ID` Actions variable: see [Form id and fallback](docs/contact-form.md#form-id-and-fallback) and [Formspree settings](docs/contact-form.md#formspree-settings).
-- In Google Search Console, add a URL-prefix property for `https://innovacode-io.github.io/` and submit the sitemap: see [Search Console](docs/seo-analytics.md#search-console).
+- In Google Search Console, add a Domain property for `innovacode.io` and submit the sitemap: see [Search Console](docs/seo-analytics.md#search-console).
 - Optional: set `contactEmail` in [src/config/site.ts](src/config/site.ts) to show an email address next to the GitHub link in the contact fallback and error messages.
 
 ## Environment

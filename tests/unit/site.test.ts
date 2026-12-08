@@ -1,36 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { site } from '../../src/config/site';
-import { DEAD_DOMAIN, DEAD_HOST } from './dead-domain';
+import { OLD_ORIGIN, SITE_ORIGIN } from './old-origin';
 
 describe('site config', () => {
-  it('serves from the GitHub Pages root URL', () => {
-    expect(site.url).toBe('https://innovacode-io.github.io');
+  it('serves from the custom domain', () => {
+    expect(site.url).toBe(SITE_ORIGIN);
+    expect(site.url).toBe('https://innovacode.io');
   });
 
   it('has no trailing slash', () => {
     expect(site.url.endsWith('/')).toBe(false);
   });
 
-  it('never references the dead custom domain', () => {
-    expect(JSON.stringify(site)).not.toMatch(DEAD_DOMAIN);
+  it('never references the GitHub Pages default host', () => {
+    expect(JSON.stringify(site)).not.toMatch(OLD_ORIGIN);
   });
 });
 
-describe('dead domain matcher', () => {
+describe('old origin matcher', () => {
   it.each([
-    `https://${DEAD_HOST}`,
-    `contact@${DEAD_HOST}`,
-    `${DEAD_HOST}/about`,
-    `www.${DEAD_HOST}`,
-    `//${DEAD_HOST.toUpperCase()}`,
+    'https://innovacode-io.github.io',
+    'http://innovacode-io.github.io/pt-br/',
+    '//innovacode-io.github.io/og.png',
   ])('flags %s', (value) => {
-    expect(value).toMatch(DEAD_DOMAIN);
+    expect(value).toMatch(OLD_ORIGIN);
   });
 
-  it.each(['https://innovacode-io.github.io', 'https://github.com/innovacode-io'])(
-    'allows %s',
-    (value) => {
-      expect(value).not.toMatch(DEAD_DOMAIN);
-    },
-  );
+  it.each([
+    'https://innovacode.io',
+    'https://github.com/innovacode-io',
+    'innovacode-io.github.io.',
+  ])('allows %s', (value) => {
+    expect(value).not.toMatch(OLD_ORIGIN);
+  });
 });

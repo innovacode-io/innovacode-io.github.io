@@ -17,9 +17,9 @@ export const langTag: Record<Locale, string> = { en: 'en', 'pt-br': 'pt-BR' };
 export const ogLocale: Record<Locale, string> = { en: 'en_US', 'pt-br': 'pt_BR' };
 
 const en = {
-  'meta.title': 'InnovaCode | AI engineering and delivery',
+  'meta.title': 'InnovaCode | AI engineering and software delivery',
   'meta.description':
-    'Software consultancy for AI engineering, forward deployed engineering and delivery.',
+    'Senior engineering consultancy that helps small and mid-sized companies put AI into production and ship software faster.',
   'meta.imageAlt': 'InnovaCode logo on a dark grid: AI engineering, forward deployed, delivery.',
 
   'lang.short': 'EN',
@@ -34,23 +34,23 @@ const en = {
 
   'intro.status': 'ready · AI engineering · forward deployed · delivery',
 
-  'hero.title': 'Senior engineers who take AI from prototype to production.',
+  'hero.title': 'AI in production, without the enterprise overhead.',
   'hero.body':
-    'InnovaCode is a software consultancy from Recife, Brazil. We embed with your team to design, build and deploy AI features, ship faster, and leave the system easier to run.',
+    'A senior engineering consultancy for small and mid-sized companies. We join your team to ship AI features, speed up delivery and leave the system easier to run.',
   'hero.start': 'Start a project',
   'hero.seeServices': 'See services',
 
   'services.label': '// services',
-  'services.title': 'Four ways we help teams ship software that works.',
+  'services.title': 'Four ways we turn engineering effort into results your business can measure.',
 
   'work.label': '// how we work',
   'work.title': 'Start small, prove it, then scale what works.',
   'work.process': 'Process',
 
   'about.label': '// about',
-  'about.title': 'A small senior studio. You talk to the people who build.',
+  'about.title': 'The people you meet are the people who build.',
   'about.body':
-    'InnovaCode started in Recife, Brazil, and works remotely with teams across time zones. No account managers and no handoffs between sales and delivery: the engineers you meet are the engineers who write the code.',
+    'InnovaCode is a Brazilian engineering consultancy working remotely with companies across time zones. We built it for companies that need senior engineering without the layers of a large consultancy: the engineers on the first call design the solution, write the code and stay accountable for it in production.',
   'about.openSource': 'We publish our open source work at',
 
   'contact.label': '// contact',
@@ -76,7 +76,7 @@ const en = {
   'contact.success.mark': '✓ sent.',
   'contact.success.body': 'Thanks. We will reply by email.',
 
-  'footer.location': 'Recife, Brazil',
+  'footer.location': 'Brazil · Working worldwide',
   'footer.privacy': 'Privacy choices',
 
   'consent.label': 'Analytics consent',
@@ -95,9 +95,9 @@ export type UiKey = keyof typeof en;
 export type UiStrings = Record<UiKey, string>;
 
 const ptBr: UiStrings = {
-  'meta.title': 'InnovaCode | Engenharia de IA e entrega',
+  'meta.title': 'InnovaCode | Engenharia de IA e entrega de software',
   'meta.description':
-    'Consultoria de software em engenharia de IA, forward deployed engineering e entrega.',
+    'Consultoria de engenharia sênior que ajuda empresas de pequeno e médio porte a colocar IA em produção e entregar software mais rápido.',
   'meta.imageAlt':
     'Logo da InnovaCode sobre uma grade escura: engenharia de IA, forward deployed, entrega.',
 
@@ -113,23 +113,24 @@ const ptBr: UiStrings = {
 
   'intro.status': 'pronto · engenharia de IA · forward deployed · entrega',
 
-  'hero.title': 'Engenheiros seniores que levam IA do protótipo à produção.',
+  'hero.title': 'IA em produção, sem a burocracia das grandes consultorias.',
   'hero.body':
-    'A InnovaCode é uma consultoria de software de Recife, Brasil. Atuamos no seu time para projetar, construir e implantar IA, entregar mais rápido e deixar o sistema mais fácil de operar.',
+    'Consultoria de engenharia sênior para empresas de pequeno e médio porte. Entramos no seu time para colocar IA em produção, acelerar a entrega e simplificar a operação.',
   'hero.start': 'Iniciar um projeto',
   'hero.seeServices': 'Ver serviços',
 
   'services.label': '// serviços',
-  'services.title': 'Quatro formas de ajudar times a entregar software que funciona.',
+  'services.title':
+    'Quatro formas de transformar esforço de engenharia em resultados que o seu negócio consegue medir.',
 
   'work.label': '// como atuamos',
   'work.title': 'Comece pequeno, prove o valor e depois escale o que funciona.',
   'work.process': 'Processo',
 
   'about.label': '// sobre',
-  'about.title': 'Um estúdio pequeno e sênior. Você fala com quem constrói.',
+  'about.title': 'Quem você conhece é quem constrói.',
   'about.body':
-    'A InnovaCode nasceu em Recife, no Brasil, e trabalha remotamente com times em diferentes fusos horários. Sem gerentes de conta e sem repasses entre vendas e entrega: os engenheiros que você conhece são os mesmos que escrevem o código.',
+    'A InnovaCode é uma consultoria de engenharia brasileira que trabalha remotamente com empresas em diferentes fusos horários. Ela existe para empresas que precisam de engenharia sênior sem as camadas de uma grande consultoria: os engenheiros da primeira conversa desenham a solução, escrevem o código e respondem por ele em produção.',
   'about.openSource': 'Publicamos nosso trabalho open source em',
 
   'contact.label': '// contato',
@@ -155,7 +156,7 @@ const ptBr: UiStrings = {
   'contact.success.mark': '✓ enviada.',
   'contact.success.body': 'Obrigado. Vamos responder por e-mail.',
 
-  'footer.location': 'Recife, Brasil',
+  'footer.location': 'Brasil · Atuação global',
   'footer.privacy': 'Preferências de privacidade',
 
   'consent.label': 'Consentimento de analytics',

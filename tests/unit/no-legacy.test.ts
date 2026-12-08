@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEAD_DOMAIN } from './dead-domain';
+import { OLD_ORIGIN } from './old-origin';
 
 const root = join(import.meta.dirname, '..', '..');
 
@@ -59,7 +59,7 @@ describe('legacy Jekyll site', () => {
   });
 
   it.each(['AGENTS.md', 'README.md', 'docs/README.md'])(
-    '%s is scanned for the dead domain',
+    '%s is scanned for the old origin',
     (path) => {
       expect(existsSync(join(root, path))).toBe(true);
     },
@@ -70,11 +70,11 @@ describe('legacy Jekyll site', () => {
     expect(existsSync(join(root, 'src/pages/index.astro'))).toBe(true);
   });
 
-  it('no source, public, workflow or docs file references the dead domain', () => {
+  it('no source, public, workflow or docs file links to the GitHub Pages default host', () => {
     const offenders = scannedRoots
       .flatMap((entry) => listFiles(join(root, entry)))
       .filter((file) => !isBinary(file))
-      .filter((file) => DEAD_DOMAIN.test(readFileSync(file, 'utf8')))
+      .filter((file) => OLD_ORIGIN.test(readFileSync(file, 'utf8')))
       .map((file) => relative(root, file));
     expect(offenders).toEqual([]);
   });
