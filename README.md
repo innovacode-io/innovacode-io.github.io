@@ -51,4 +51,4 @@ See [docs/contact-form.md](docs/contact-form.md).
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) for rules and gates, and [docs/README.md](docs/README.md) to find the doc, code and tests for each area. Run `npm run verify` before opening a pull request.
+Read [AGENTS.md](AGENTS.md) for rules and gates, and [docs/README.md](docs/README.md) to find the doc, code and tests for each area. The reasons behind the main choices are in [docs/decisions/](docs/decisions/README.md). Run `npm run verify` before opening a pull request.

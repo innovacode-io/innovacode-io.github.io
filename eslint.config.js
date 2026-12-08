@@ -11,6 +11,8 @@ export default defineConfig(
     'node_modules/',
     'playwright-report/',
     'test-results/',
+    // Vendored copy of the agents sync script (docs/AGENT-SUPPORT.md), kept byte for byte.
+    'scripts/agents-sync.mjs',
   ]),
   js.configs.recommended,
   tseslint.configs.recommended,

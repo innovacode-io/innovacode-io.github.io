@@ -31,14 +31,23 @@ function tableRows(markdown: string): string[][] {
     .filter((cells) => !cells.every((cell) => /^:?-+:?$/.test(cell)));
 }
 
-function docFiles(): string[] {
-  const docsDir = join(root, 'docs');
-  const docs = existsSync(docsDir)
-    ? readdirSync(docsDir)
+function markdownIn(dir: string): string[] {
+  const full = join(root, dir);
+  return existsSync(full)
+    ? readdirSync(full)
         .filter((entry) => entry.endsWith('.md'))
-        .map((entry) => `docs/${entry}`)
+        .map((entry) => `${dir}/${entry}`)
     : [];
-  return ['AGENTS.md', 'README.md', ...docs];
+}
+
+function docFiles(): string[] {
+  return [
+    'AGENTS.md',
+    'README.md',
+    ...markdownIn('docs'),
+    ...markdownIn('docs/decisions'),
+    ...markdownIn('docs/specs'),
+  ];
 }
 
 describe('AGENTS.md commands table', () => {
@@ -103,7 +112,46 @@ describe('relative markdown links', () => {
         'docs/contact-form.md',
         'docs/seo-analytics.md',
         'docs/i18n.md',
+        'docs/architecture.md',
+        'docs/development-standards.md',
+        'docs/testing.md',
+        'docs/code-review.md',
+        'docs/troubleshooting.md',
+        'docs/AGENT-SUPPORT.md',
+        'docs/decisions/README.md',
+        'docs/specs/README.md',
       ]),
     );
+  });
+});
+
+describe('decision records', () => {
+  const records = markdownIn('docs/decisions')
+    .map((path) => path.split('/').pop() ?? '')
+    .filter((name) => /^\d{4}-/.test(name) && name !== '0000-template.md');
+  const index = read('docs/decisions/README.md');
+
+  it('exist', () => {
+    expect(records.length).toBeGreaterThan(0);
+  });
+
+  it('are all listed in the index', () => {
+    expect(records.filter((name) => !index.includes(`](${name})`))).toEqual([]);
+  });
+
+  it.each(records)('%s has a status, a date and the template sections', (name) => {
+    const record = read(`docs/decisions/${name}`);
+    expect(record).toMatch(/^# \d{4}\. /);
+    expect(record).toMatch(/^- Status: (accepted|proposed|superseded by \d{4})$/m);
+    expect(record).toMatch(/^- Date: \d{4}-\d{2}-\d{2}$/m);
+    for (const heading of [
+      'Context',
+      'Decision',
+      'Alternatives considered',
+      'Consequences',
+      'Revisit when',
+    ]) {
+      expect(record).toContain(`\n## ${heading}\n`);
+    }
   });
 });
