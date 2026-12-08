@@ -39,7 +39,7 @@ One-time setup for the repository owner:
 - Settings › Environments › `github-pages` › Deployment branches and tags: allow only `main`.
 - Create the Formspree form and set its id as the `PUBLIC_FORMSPREE_FORM_ID` Actions variable: see [Form id and fallback](docs/contact-form.md#form-id-and-fallback) and [Formspree settings](docs/contact-form.md#formspree-settings).
 - In Google Search Console, add a Domain property for `innovacode.io` and submit the sitemap: see [Search Console](docs/seo-analytics.md#search-console).
-- Optional: set `contactEmail` in [src/config/site.ts](src/config/site.ts) to show an email address next to the GitHub link in the contact fallback and error messages.
+- `contactEmail` in [src/config/site.ts](src/config/site.ts) (`hello@innovacode.io`) shows next to the GitHub link in the contact fallback and error messages and goes into the JSON-LD. Leave it empty to hide it.
 
 ## Environment
 

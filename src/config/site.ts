@@ -7,7 +7,7 @@ export const site = {
   github: 'https://github.com/innovacode-io',
   /** Google Analytics 4 measurement id, loaded only after consent (docs/seo-analytics.md). */
   analyticsId: 'G-6PC38EYZKP',
-  contactEmail: '' as string,
+  contactEmail: 'hello@innovacode.io' as string,
   /**
    * Formspree form id from PUBLIC_FORMSPREE_FORM_ID at build time (docs/contact-form.md).
    * Null when unset or malformed: the contact section then shows the fallback block.

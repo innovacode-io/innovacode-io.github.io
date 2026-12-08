@@ -15,6 +15,10 @@ test('without a form id the contact section shows the fallback block, not a form
     'href',
     'https://github.com/innovacode-io',
   );
+  await expect(fallback.getByRole('link', { name: 'hello@innovacode.io' })).toHaveAttribute(
+    'href',
+    'mailto:hello@innovacode.io',
+  );
   // The CSP meta in <head> names formspree.io for every build; the page content must not.
   const body = await page.locator('body').innerHTML();
   expect(body).not.toContain('formspree.io');

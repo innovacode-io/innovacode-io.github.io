@@ -42,7 +42,15 @@ test.describe('SEO metadata', () => {
       'summary_large_image',
     );
     await expect(head.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#07090b');
-    await expect(head.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(head.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    );
+    await expect(head.locator('meta[name="author"]')).toHaveAttribute('content', 'InnovaCode');
+    await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+      'href',
+      '/apple-touch-icon.png',
+    );
     await expect(head.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
       'href',
       '/favicon.svg',
@@ -71,7 +79,13 @@ test.describe('SEO metadata', () => {
     expect(scripts).toHaveLength(1);
     const data = JSON.parse(scripts[0]) as {
       '@context': string;
-      '@graph': { '@type': string; name: string; url: string; logo?: string; sameAs?: string[] }[];
+      '@graph': {
+        '@type': string;
+        name: string;
+        url: string;
+        logo?: { url: string };
+        sameAs?: string[];
+      }[];
     };
     expect(data['@context']).toBe('https://schema.org');
     const organization = data['@graph'].find((node) => node['@type'] === 'Organization');
@@ -81,9 +95,42 @@ test.describe('SEO metadata', () => {
       url: `${ORIGIN}/`,
       sameAs: ['https://github.com/innovacode-io'],
     });
-    expect(organization?.logo).toMatch(new RegExp(`^${ORIGIN}/`));
+    expect(organization?.logo?.url).toBe(`${ORIGIN}/icon-512.png`);
     expect(website).toMatchObject({ name: 'InnovaCode', url: `${ORIGIN}/` });
   });
+
+  for (const { path, lang } of [
+    { path: '/', lang: 'en' },
+    { path: '/pt-br/', lang: 'pt-BR' },
+  ]) {
+    test(`JSON-LD on ${path} lists the services, contact and page in ${lang}`, async ({ page }) => {
+      await page.goto(path);
+      const [raw] = await page.locator('script[type="application/ld+json"]').allTextContents();
+      const nodes = (JSON.parse(raw) as { '@graph': Record<string, unknown>[] })['@graph'];
+      const types = nodes.map((node) => node['@type']);
+      expect(types.slice(0, 3)).toEqual(['Organization', 'WebSite', 'WebPage']);
+      expect(types.filter((type) => type === 'Service')).toHaveLength(4);
+      const organization = nodes[0];
+      expect(organization.email).toBe('hello@innovacode.io');
+      expect(organization.address).toEqual({ '@type': 'PostalAddress', addressCountry: 'BR' });
+      expect(nodes[2]).toMatchObject({ url: `${ORIGIN}${path}`, inLanguage: lang });
+      expect(Number.isNaN(Date.parse(String(nodes[2].dateModified)))).toBe(false);
+    });
+  }
+
+  for (const { path, size } of [
+    { path: '/icon-512.png', size: 512 },
+    { path: '/apple-touch-icon.png', size: 180 },
+  ]) {
+    test(`${path} is a ${size}x${size} PNG`, async ({ request }) => {
+      const response = await request.get(path);
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toBe('image/png');
+      const body = await response.body();
+      expect(body.readUInt32BE(16)).toBe(size);
+      expect(body.readUInt32BE(20)).toBe(size);
+    });
+  }
 
   test('the 404 page is noindex and has no canonical', async ({ page }) => {
     await page.goto('/this-page-does-not-exist');
@@ -142,6 +189,11 @@ test.describe('crawler files', () => {
       src: '/favicon.svg',
       sizes: 'any',
       type: 'image/svg+xml',
+    });
+    expect(manifest.icons).toContainEqual({
+      src: '/icon-512.png',
+      sizes: '512x512',
+      type: 'image/png',
     });
     expect((await request.get('/favicon.svg')).status()).toBe(200);
   });

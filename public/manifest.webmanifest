@@ -1,11 +1,27 @@
 {
   "name": "InnovaCode",
   "short_name": "InnovaCode",
-  "description": "Software consultancy for AI engineering, forward deployed engineering and delivery.",
+  "description": "Senior engineering consultancy that helps small and mid-sized companies put AI into production and ship software faster.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
   "background_color": "#07090b",
   "theme_color": "#07090b",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
 }

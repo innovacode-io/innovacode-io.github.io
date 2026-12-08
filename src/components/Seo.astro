@@ -3,7 +3,8 @@
 // Graph, Twitter card and JSON-LD. Every URL is absolute on site.url. The JSON-LD block does not
 // execute, so the CSP does not need a hash for it; it stays static (no user data).
 import { site } from '../config/site';
-import { alternates, langTag, locales, ogLocale, ui, type Locale } from '../i18n/ui';
+import { alternates, locales, ogLocale, ui, type Locale } from '../i18n/ui';
+import { buildStructuredData } from '../lib/structured-data';
 
 interface Props {
   title: string;
@@ -16,51 +17,39 @@ interface Props {
 }
 
 const { title, description, path, locale, noindex = false } = Astro.props;
-const home = new URL('/', site.url).href;
 const url = new URL(path, site.url).href;
 const image = new URL('/og.png', site.url).href;
 const imageAlt = ui[locale]['meta.imageAlt'];
 const links = noindex ? [] : alternates(path, site.url);
 const otherOgLocales = locales.filter((other) => other !== locale).map((other) => ogLocale[other]);
-const jsonLd = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${home}#organization`,
-      name: site.name,
-      url: home,
-      logo: new URL('/favicon.svg', site.url).href,
-      sameAs: [site.github],
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${home}#website`,
-      name: site.name,
-      url: home,
-      inLanguage: locales.map((each) => langTag[each]),
-      publisher: { '@id': `${home}#organization` },
-    },
-    // Indexable pages only: the 404 page has no canonical URL to describe.
-    ...(noindex
-      ? []
-      : [
-          {
-            '@type': 'WebPage',
-            '@id': `${url}#webpage`,
-            name: title,
-            url,
-            inLanguage: langTag[locale],
-            isPartOf: { '@id': `${home}#website` },
-          },
-        ]),
-  ],
-});
+// Build time as the page's dateModified: every deploy rebuilds every page.
+const jsonLd = JSON.stringify(
+  buildStructuredData({
+    locale,
+    title,
+    description,
+    path,
+    noindex,
+    dateModified: new Date().toISOString(),
+  }),
+);
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
-{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+{noindex ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <>
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href={url} />
+  </>
+)}
+<meta name="author" content={site.name} />
+<meta name="application-name" content={site.name} />
 {links.map((link) => (
   <link rel="alternate" hreflang={link.hreflang} href={link.href} />
 ))}
