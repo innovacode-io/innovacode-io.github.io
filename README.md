@@ -2,7 +2,7 @@
 
 The website of InnovaCode, a software consultancy based in Recife, Brazil: AI engineering and LLM integration, forward deployed engineering, delivery acceleration and technical advisory.
 
-It is a static [Astro](https://astro.build) site, served by GitHub Pages at https://innovacode-io.github.io.
+It is a static [Astro](https://astro.build) site, served by GitHub Pages at https://innovacode-io.github.io in English (`/`) and Brazilian Portuguese (`/pt-br/`); see [docs/i18n.md](docs/i18n.md).
 
 ## Requirements
 

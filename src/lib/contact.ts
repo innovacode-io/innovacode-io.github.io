@@ -12,8 +12,21 @@ export interface ContactFields {
   _gotcha?: string;
 }
 
+/**
+ * Validation error codes. The page renders one message per code in its own language (data
+ * attributes on the form, docs/contact-form.md), so this module stays language-free.
+ */
+export const CONTACT_ERRORS = [
+  'name-required',
+  'email-required',
+  'email-invalid',
+  'message-too-short',
+] as const;
+
+export type ContactError = (typeof CONTACT_ERRORS)[number];
+
 export type ContactValidation =
-  { ok: true } | { ok: false; errors: Partial<Record<ContactField, string>> };
+  { ok: true } | { ok: false; errors: Partial<Record<ContactField, ContactError>> };
 
 /**
  * `server`: Formspree answered with a non-2xx status, so the message was definitely not accepted.
@@ -31,16 +44,14 @@ export const CONTACT_TIMEOUT_MS = 15_000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORM_ID = /^[A-Za-z0-9]+$/;
 
-/** Returns every invalid field (in form order) with a short English message. */
+/** Returns every invalid field (in form order) with its error code. */
 export function validateContact(fields: ContactFields): ContactValidation {
-  const errors: Partial<Record<ContactField, string>> = {};
-  if (fields.name.trim() === '') errors.name = 'Please enter your name.';
+  const errors: Partial<Record<ContactField, ContactError>> = {};
+  if (fields.name.trim() === '') errors.name = 'name-required';
   const email = fields.email.trim();
-  if (email === '') errors.email = 'Please enter your email.';
-  else if (!EMAIL.test(email)) errors.email = 'Please enter a valid email address.';
-  if (fields.message.trim().length < MESSAGE_MIN_LENGTH) {
-    errors.message = `Please write at least ${MESSAGE_MIN_LENGTH} characters.`;
-  }
+  if (email === '') errors.email = 'email-required';
+  else if (!EMAIL.test(email)) errors.email = 'email-invalid';
+  if (fields.message.trim().length < MESSAGE_MIN_LENGTH) errors.message = 'message-too-short';
   return Object.keys(errors).length === 0 ? { ok: true } : { ok: false, errors };
 }
 

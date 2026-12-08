@@ -102,20 +102,28 @@ test.describe('crawler files', () => {
     expect(robots).toMatch(new RegExp(`^Sitemap: ${ORIGIN}/sitemap-index\\.xml$`, 'm'));
   });
 
-  test('the sitemap lists the home page on the new origin and not the 404 page', async ({
+  test('the sitemap lists both home pages with hreflang alternates and not the 404 page', async ({
     request,
   }) => {
     const index = await text(request, '/sitemap-index.xml');
     const sitemaps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     expect(sitemaps.length).toBeGreaterThan(0);
     const pages: string[] = [];
+    const entries: string[] = [];
     for (const sitemap of sitemaps) {
       expect(sitemap.startsWith(`${ORIGIN}/`)).toBe(true);
       const xml = await text(request, new URL(sitemap).pathname);
       pages.push(...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]));
+      entries.push(...[...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]));
     }
-    expect(pages).toContain(`${ORIGIN}/`);
+    expect(pages.sort()).toEqual([`${ORIGIN}/`, `${ORIGIN}/pt-br/`]);
     expect(pages.filter((url) => url.includes('404'))).toEqual([]);
+    for (const entry of entries) {
+      expect(entry).toContain(`<xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/"/>`);
+      expect(entry).toContain(
+        `<xhtml:link rel="alternate" hreflang="pt-BR" href="${ORIGIN}/pt-br/"/>`,
+      );
+    }
   });
 
   test('the web app manifest parses', async ({ request }) => {
@@ -141,6 +149,7 @@ test.describe('crawler files', () => {
   test('no served text file mentions the retired domain', async ({ request }) => {
     const paths = [
       '/',
+      '/pt-br/',
       '/404.html',
       '/robots.txt',
       '/sitemap-index.xml',

@@ -38,7 +38,9 @@ function sha256(source: string): string {
   return `'sha256-${createHash('sha256').update(source, 'utf8').digest('base64')}'`;
 }
 
-for (const path of ['/', '/this-page-does-not-exist']) {
+const homePages = ['/', '/pt-br/'];
+
+for (const path of [...homePages, '/this-page-does-not-exist']) {
   test(`${path} ships the CSP right after charset and hashes every inline script`, async ({
     request,
   }) => {
@@ -56,39 +58,42 @@ for (const path of ['/', '/this-page-does-not-exist']) {
       .filter(([, attributes = '']) => !/\ssrc=/.test(attributes))
       .filter(([, attributes = '']) => !/type="application\/ld\+json"/.test(attributes));
     for (const [, , body] of inline) expect(policy).toContain(sha256(body));
-    if (path === '/') expect(inline).toHaveLength(1);
+    if (homePages.includes(path)) expect(inline).toHaveLength(1);
 
     expect(html).not.toMatch(/<style[\s>]/);
     expect(html).not.toMatch(/\sstyle=/);
   });
 }
 
-test('a full visit raises no CSP violation and no console error', async ({ page }) => {
-  const { violations, errors } = await watch(page);
-  const ga = await mockAnalytics(page);
-  const formspree = await mockFormspree(page);
+for (const path of homePages) {
+  test(`a full visit to ${path} raises no CSP violation and no console error`, async ({ page }) => {
+    const { violations, errors } = await watch(page);
+    const ga = await mockAnalytics(page);
+    const formspree = await mockFormspree(page);
 
-  await page.goto('/');
-  await page.waitForFunction(() => document.documentElement.dataset.introState === 'done', null, {
-    timeout: 5_000,
+    await page.goto(path);
+    await page.waitForFunction(() => document.documentElement.dataset.introState === 'done', null, {
+      timeout: 5_000,
+    });
+    await page.waitForLoadState('networkidle');
+
+    // Locale-neutral hook: the button text is localized (docs/i18n.md).
+    await page.locator('[data-consent-choice="granted"]').click();
+    await expect.poll(() => ga.length).toBe(1);
+
+    await page.getByTestId('contact-submit').click();
+    await expect(page.locator('#contact-name')).toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#contact-name').fill('Ada Lovelace');
+    await page.locator('#contact-email').fill('ada@example.com');
+    await page.locator('#contact-message').fill('We want to ship an LLM feature this quarter.');
+    await page.getByTestId('contact-submit').click();
+    await expect(page.getByRole('status')).toBeFocused();
+    expect(formspree).toHaveLength(1);
+
+    expect(await violations()).toEqual([]);
+    expect(errors).toEqual([]);
   });
-  await page.waitForLoadState('networkidle');
-
-  await page.getByRole('button', { name: 'Accept analytics' }).click();
-  await expect.poll(() => ga.length).toBe(1);
-
-  await page.getByTestId('contact-submit').click();
-  await expect(page.locator('#contact-name')).toHaveAttribute('aria-invalid', 'true');
-  await page.locator('#contact-name').fill('Ada Lovelace');
-  await page.locator('#contact-email').fill('ada@example.com');
-  await page.locator('#contact-message').fill('We want to ship an LLM feature this quarter.');
-  await page.getByTestId('contact-submit').click();
-  await expect(page.getByRole('status')).toBeFocused();
-  expect(formspree).toHaveLength(1);
-
-  expect(await violations()).toEqual([]);
-  expect(errors).toEqual([]);
-});
+}
 
 test('the 404 page raises no CSP violation and no console error', async ({ page }) => {
   const { violations, errors } = await watch(page);

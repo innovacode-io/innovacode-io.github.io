@@ -1,25 +1,32 @@
 ---
 // Analytics consent bar (docs/seo-analytics.md). Hidden in the HTML; src/scripts/analytics.ts shows
 // it only while no choice is stored. Fixed to the bottom, so showing it shifts no layout. Not a
-// modal: no focus trap, page stays usable.
+// modal: no focus trap, page stays usable. Copy comes from the page locale; the choice itself
+// (ic:consent) is shared by every locale.
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
 ---
 
 <section
-  aria-label="Analytics consent"
+  aria-label={t['consent.label']}
   class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface"
   data-consent-banner
   hidden
 >
   <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-1.5 px-gutter py-2 font-mono text-meta leading-snug text-ink-2 md:py-2.5">
-    <p class="min-w-0 flex-[1_1_320px]">
-      We use Google Analytics to understand visits. Nothing loads unless you accept.
-    </p>
+    <p class="min-w-0 flex-[1_1_320px]">{t['consent.text']}</p>
     <div class="flex flex-wrap gap-3">
       <button type="button" class="btn btn-primary" data-consent-choice="granted">
-        Accept analytics
+        {t['consent.accept']}
       </button>
       <button type="button" class="btn btn-ghost" data-consent-choice="denied">
-        Decline
+        {t['consent.decline']}
       </button>
     </div>
   </div>

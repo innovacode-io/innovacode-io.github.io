@@ -1,24 +1,27 @@
 ---
 import LogoIntro from './LogoIntro.astro';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
 ---
 
 <section id="top" class="mx-auto max-w-page px-gutter pt-4 pb-section md:pt-[clamp(32px,6vw,72px)]">
-  <LogoIntro />
+  <LogoIntro locale={locale} />
   <div class="mt-6 flex flex-wrap items-end gap-x-16 gap-y-4 md:mt-14 md:gap-y-8">
-    <h1 class="flex-[1_1_560px] text-display font-semibold text-balance">
-      Senior engineers who take AI from prototype to production.
-    </h1>
+    <h1 class="flex-[1_1_560px] text-display font-semibold text-balance">{t['hero.title']}</h1>
     <div class="flex-[1_1_380px]">
-      <p class="mb-4 text-ink-2 md:mb-6">
-        InnovaCode is a software consultancy from Recife, Brazil. We embed with your team to design,
-        build and deploy AI features, ship faster, and leave the system easier to run.
-      </p>
+      <p class="mb-4 text-ink-2 md:mb-6">{t['hero.body']}</p>
       <div class="flex flex-wrap gap-3">
         <a href="#contact" class="btn btn-primary">
-          Start a project
+          {t['hero.start']}
         </a>
         <a href="#services" class="btn btn-ghost">
-          See services
+          {t['hero.seeServices']}
         </a>
       </div>
     </div>

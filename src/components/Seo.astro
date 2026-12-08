@@ -1,23 +1,27 @@
 ---
-// Head metadata (docs/seo-analytics.md): title, description, canonical, Open Graph, Twitter card
-// and JSON-LD. Every URL is absolute on site.url. The JSON-LD block does not execute, so the CSP
-// does not need a hash for it; it stays static (no user data).
+// Head metadata (docs/seo-analytics.md): title, description, canonical, hreflang alternates, Open
+// Graph, Twitter card and JSON-LD. Every URL is absolute on site.url. The JSON-LD block does not
+// execute, so the CSP does not need a hash for it; it stays static (no user data).
 import { site } from '../config/site';
+import { alternates, langTag, locales, ogLocale, ui, type Locale } from '../i18n/ui';
 
 interface Props {
   title: string;
   description: string;
-  /** Path of the page, e.g. Astro.url.pathname. */
+  /** Path of the page with its locale prefix, e.g. `/` or `/pt-br/`. */
   path: string;
-  /** Error pages: robots noindex and no canonical. */
+  locale: Locale;
+  /** Error pages: robots noindex, no canonical and no alternates. */
   noindex?: boolean;
 }
 
-const { title, description, path, noindex = false } = Astro.props;
+const { title, description, path, locale, noindex = false } = Astro.props;
 const home = new URL('/', site.url).href;
 const url = new URL(path, site.url).href;
 const image = new URL('/og.png', site.url).href;
-const imageAlt = `${site.name} logo on a dark grid: AI engineering, forward deployed, delivery.`;
+const imageAlt = ui[locale]['meta.imageAlt'];
+const links = noindex ? [] : alternates(path, site.url);
+const otherOgLocales = locales.filter((other) => other !== locale).map((other) => ogLocale[other]);
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -34,8 +38,22 @@ const jsonLd = JSON.stringify({
       '@id': `${home}#website`,
       name: site.name,
       url: home,
+      inLanguage: locales.map((each) => langTag[each]),
       publisher: { '@id': `${home}#organization` },
     },
+    // Indexable pages only: the 404 page has no canonical URL to describe.
+    ...(noindex
+      ? []
+      : [
+          {
+            '@type': 'WebPage',
+            '@id': `${url}#webpage`,
+            name: title,
+            url,
+            inLanguage: langTag[locale],
+            isPartOf: { '@id': `${home}#website` },
+          },
+        ]),
   ],
 });
 ---
@@ -43,8 +61,15 @@ const jsonLd = JSON.stringify({
 <title>{title}</title>
 <meta name="description" content={description} />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+{links.map((link) => (
+  <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+))}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={ogLocale[locale]} />
+{otherOgLocales.map((other) => (
+  <meta property="og:locale:alternate" content={other} />
+))}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={url} />

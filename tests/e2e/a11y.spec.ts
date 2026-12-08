@@ -26,7 +26,7 @@ async function settle(page: Page, path: string): Promise<void> {
   });
 }
 
-for (const path of ['/', '/this-page-does-not-exist']) {
+for (const path of ['/', '/pt-br/', '/this-page-does-not-exist']) {
   test(`${path} has no serious or critical axe violations`, async ({ page }) => {
     await settle(page, path);
     // Full page, WCAG A/AA rules (color-contrast included).

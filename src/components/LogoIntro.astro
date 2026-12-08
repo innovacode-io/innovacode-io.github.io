@@ -1,5 +1,12 @@
 ---
 import Logo from './Logo.astro';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
 ---
 
 <div class="overflow-hidden rounded-md border border-line bg-surface">
@@ -18,7 +25,7 @@ import Logo from './Logo.astro';
     </p>
     <Logo class="block h-auto w-full overflow-visible text-ink" />
     <p class="mt-3 font-mono text-sm text-muted md:mt-7" aria-hidden="true">
-      <span class="text-accent">✓</span> ready · AI engineering · forward deployed · delivery
+      <span class="text-accent">✓</span> {ui[locale]['intro.status']}
     </p>
   </div>
 </div>

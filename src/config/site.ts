@@ -1,10 +1,9 @@
+import type { UiKey } from '../i18n/ui';
 import { parseFormId } from '../lib/contact';
 
 export const site = {
   name: 'InnovaCode',
   url: 'https://innovacode-io.github.io',
-  tagline: 'Software consultancy for AI engineering, forward deployed engineering and delivery.',
-  location: 'Recife, Brazil',
   github: 'https://github.com/innovacode-io',
   /** Google Analytics 4 measurement id, loaded only after consent (docs/seo-analytics.md). */
   analyticsId: 'G-6PC38EYZKP',
@@ -22,16 +21,17 @@ export const sections = ['services', 'work', 'about', 'contact'] as const;
 export type SectionId = (typeof sections)[number];
 
 export interface NavItem {
-  label: string;
+  /** Key of the link text in the UI dictionary (src/i18n/ui.ts); the href is shared by every locale. */
+  label: UiKey;
   href: `#${SectionId}`;
 }
 
 /** Header navigation links, in order. */
 export const nav: readonly NavItem[] = [
-  { label: 'Services', href: '#services' },
-  { label: 'How we work', href: '#work' },
-  { label: 'About', href: '#about' },
+  { label: 'nav.services', href: '#services' },
+  { label: 'nav.work', href: '#work' },
+  { label: 'nav.about', href: '#about' },
 ];
 
 /** Primary header call to action. */
-export const bookCall: NavItem = { label: 'Book a call', href: '#contact' };
+export const bookCall: NavItem = { label: 'nav.bookCall', href: '#contact' };

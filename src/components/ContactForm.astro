@@ -1,15 +1,23 @@
 ---
 // Contact form (contract: docs/contact-form.md). Without JS it is a native POST to Formspree with
-// native constraints; src/scripts/contact-form.ts enhances the same markup.
+// native constraints; src/scripts/contact-form.ts enhances the same markup. Every message the
+// script shows is rendered here in the page language (data-error-<code>, data-sending-label and the
+// hidden panels), so the script holds no copy.
 import ContactLinks from './ContactLinks.astro';
-import { buildEndpoint, MESSAGE_MIN_LENGTH } from '../lib/contact';
+import { buildEndpoint, CONTACT_ERRORS, MESSAGE_MIN_LENGTH } from '../lib/contact';
+import { ui, type Locale } from '../i18n/ui';
 
 interface Props {
   formId: string;
+  locale: Locale;
 }
 
-const { formId } = Astro.props;
+const { formId, locale } = Astro.props;
+const t = ui[locale];
 const action = buildEndpoint(formId);
+const errorMessages = Object.fromEntries(
+  CONTACT_ERRORS.map((code) => [`data-error-${code}`, t[`contact.error.${code}`]]),
+);
 const labelClass = 'grid content-start gap-2';
 const errorClass = 'text-meta text-danger';
 const panelClass = 'card mt-5 p-4 font-sans text-body text-ink-2';
@@ -22,14 +30,15 @@ const panelClass = 'card mt-5 p-4 font-sans text-body text-ink-2';
     class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5 font-mono text-meta text-muted"
     data-testid="contact-form"
     data-contact-form
+    {...errorMessages}
   >
     <div class={labelClass}>
-      <label for="contact-name">name</label>
+      <label for="contact-name">{t['contact.field.name']}</label>
       <input id="contact-name" name="name" class="field" type="text" required autocomplete="name" />
       <p id="contact-name-error" class={errorClass} data-error-for="name" hidden></p>
     </div>
     <div class={labelClass}>
-      <label for="contact-email">email</label>
+      <label for="contact-email">{t['contact.field.email']}</label>
       <input
         id="contact-email"
         name="email"
@@ -41,7 +50,7 @@ const panelClass = 'card mt-5 p-4 font-sans text-body text-ink-2';
       <p id="contact-email-error" class={errorClass} data-error-for="email" hidden></p>
     </div>
     <div class={labelClass}>
-      <label for="contact-company">company (optional)</label>
+      <label for="contact-company">{t['contact.field.company']}</label>
       <input
         id="contact-company"
         name="company"
@@ -51,7 +60,7 @@ const panelClass = 'card mt-5 p-4 font-sans text-body text-ink-2';
       />
     </div>
     <div class:list={[labelClass, 'col-span-full']}>
-      <label for="contact-message">what are you working on?</label>
+      <label for="contact-message">{t['contact.field.message']}</label>
       <textarea
         id="contact-message"
         name="message"
@@ -63,31 +72,35 @@ const panelClass = 'card mt-5 p-4 font-sans text-body text-ink-2';
       <p id="contact-message-error" class={errorClass} data-error-for="message" hidden></p>
     </div>
     <div class="sr-only" aria-hidden="true">
-      <label for="contact-gotcha">Leave this field empty</label>
+      <label for="contact-gotcha">{t['contact.field.honeypot']}</label>
       <input id="contact-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
     </div>
     <div class="col-span-full grid justify-items-start gap-4">
       <p class="m-0 font-sans text-meta text-muted" data-testid="contact-notice">
-        Your message is sent through Formspree and used only to reply to you.
+        {t['contact.notice']}
       </p>
-      <button type="submit" class="btn btn-primary" data-testid="contact-submit">
-        Send message
+      <button
+        type="submit"
+        class="btn btn-primary"
+        data-testid="contact-submit"
+        data-sending-label={t['contact.sending']}
+      >
+        {t['contact.send']}
       </button>
     </div>
   </form>
   <div role="alert" data-testid="contact-error">
     <p class={panelClass} data-contact-error="server" hidden>
-      Sorry, the message could not be sent. Please try again, or reach us on GitHub at{' '}
-      <ContactLinks />.
+      {t['contact.failure.server']} <ContactLinks locale={locale} />.
     </p>
     <p class={panelClass} data-contact-error="unknown" hidden>
-      We could not confirm your message was sent. It may have arrived; if you send it again we might
-      receive it twice. You can also reach us on GitHub at <ContactLinks />.
+      {t['contact.failure.unknown']} <ContactLinks locale={locale} />.
     </p>
   </div>
   <div role="status" tabindex="-1" class="focus:outline-none" data-testid="contact-success">
     <p class="card m-0 p-6 text-ink" data-contact-success hidden>
-      <span class="font-mono text-accent">✓ sent.</span> Thanks. We will reply by email.
+      <span class="font-mono text-accent">{t['contact.success.mark']}</span>{' '}
+      {t['contact.success.body']}
     </p>
   </div>
 </div>

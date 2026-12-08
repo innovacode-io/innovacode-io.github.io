@@ -2,6 +2,13 @@
 // Fallback contact links (GitHub, plus email when site.contactEmail is set), shared by the contact
 // section fallback block and the contact form error messages (docs/contact-form.md).
 import { site } from '../config/site';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
 ---
 
 <a href={site.github} rel="noopener noreferrer" class="link-inline font-mono">
@@ -10,7 +17,7 @@ import { site } from '../config/site';
 {site.contactEmail ? (
   <>
     {' '}
-    or email{' '}
+    {ui[locale]['contact.orEmail']}{' '}
     <a href={`mailto:${site.contactEmail}`} class="link-inline font-mono">
       {site.contactEmail}
     </a>

@@ -7,6 +7,7 @@ import {
   isHoneypotTripped,
   submitContact,
   validateContact,
+  type ContactError,
   type ContactField,
   type ContactFields,
   type SubmitFailure,
@@ -14,7 +15,6 @@ import {
 } from '../lib/contact';
 
 const FIELDS: readonly ContactField[] = ['name', 'email', 'message'];
-const SENDING_LABEL = 'Sending…';
 
 function text(data: FormData, key: string): string {
   const value = data.get(key);
@@ -80,15 +80,21 @@ function postsToFormspree(form: HTMLFormElement): boolean {
   }
 }
 
+/** The message for an error code, rendered in the page language as `data-error-<code>` on the form. */
+function errorMessage(form: HTMLFormElement, code: ContactError | undefined): string {
+  if (!code) return '';
+  return form.getAttribute(`data-error-${code}`) || code;
+}
+
 function showFieldErrors(
   { root, form }: Parts,
-  errors: Partial<Record<ContactField, string>>,
+  errors: Partial<Record<ContactField, ContactError>>,
 ): void {
   for (const field of FIELDS) {
     const control = form.elements.namedItem(field);
     const error = root.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
     if (!(control instanceof HTMLElement) || !error) continue;
-    const message = errors[field];
+    const message = errorMessage(form, errors[field]);
     error.textContent = message ?? '';
     error.hidden = !message;
     if (message) control.setAttribute('aria-invalid', 'true');
@@ -101,7 +107,8 @@ function setBusy({ button }: Parts, busy: boolean, idleLabel: string): void {
   button.disabled = busy;
   if (busy) button.setAttribute('aria-busy', 'true');
   else button.removeAttribute('aria-busy');
-  button.textContent = busy ? SENDING_LABEL : idleLabel;
+  // Both labels come from the markup, in the page language.
+  button.textContent = busy ? button.dataset.sendingLabel || idleLabel : idleLabel;
 }
 
 function showSuccess(parts: Parts): void {
@@ -117,7 +124,7 @@ function enhance(root: HTMLElement): void {
   const parts = findParts(root);
   if (!parts) return;
   const { form, button } = parts;
-  const idleLabel = button.textContent?.trim() || 'Send message';
+  const idleLabel = button.textContent?.trim() ?? '';
   let submitting = false;
   // Custom inline errors replace the browser bubbles; native constraints still apply without JS.
   form.noValidate = true;

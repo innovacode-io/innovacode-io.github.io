@@ -1,15 +1,23 @@
 ---
 import { services } from '../content/services';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
 ---
 
 <section id="services" aria-labelledby="services-title" class="border-t border-line-soft">
   <div class="mx-auto max-w-page px-gutter py-section">
-    <p class="label">// services</p>
+    <p class="label">{t['services.label']}</p>
     <h2 id="services-title" class="mb-10 max-w-heading text-h2 font-semibold">
-      Four ways we help teams ship software that works.
+      {t['services.title']}
     </h2>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,480px),1fr))] gap-5">
-      {services.map((service) => (
+      {services[locale].map((service) => (
         <article class="card p-7">
           <p class="mb-4 font-mono text-meta text-muted">{service.file}</p>
           <h3 class="mb-2.5 text-h3 font-semibold">{service.title}</h3>

@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildEndpoint,
+  CONTACT_ERRORS,
   CONTACT_TIMEOUT_MS,
   isHoneypotTripped,
+  MESSAGE_MIN_LENGTH,
   parseFormId,
   submitContact,
   validateContact,
   type ContactFields,
 } from '../../src/lib/contact';
+import { locales, ui } from '../../src/i18n/ui';
 
 const valid: ContactFields = {
   name: 'Ada Lovelace',
@@ -26,23 +29,27 @@ describe('validateContact', () => {
   });
 
   it.each([
-    ['empty name', { name: '' }, 'name'],
-    ['whitespace-only name', { name: '   \t ' }, 'name'],
-    ['empty email', { email: '' }, 'email'],
-    ['email without @', { email: 'ada.example.com' }, 'email'],
-    ['email without domain dot', { email: 'ada@example' }, 'email'],
-    ['email without local part', { email: '@example.com' }, 'email'],
-    ['email with spaces', { email: 'ada lovelace@example.com' }, 'email'],
-    ['email with two @', { email: 'ada@@example.com' }, 'email'],
-    ['empty message', { message: '' }, 'message'],
-    ['short message', { message: 'Too short.' }, 'message'],
-    ['message short after trimming', { message: `   ${'x'.repeat(19)}     ` }, 'message'],
-  ] as const)('rejects %s', (_label, patch, field) => {
+    ['empty name', { name: '' }, 'name', 'name-required'],
+    ['whitespace-only name', { name: '   \t ' }, 'name', 'name-required'],
+    ['empty email', { email: '' }, 'email', 'email-required'],
+    ['email without @', { email: 'ada.example.com' }, 'email', 'email-invalid'],
+    ['email without domain dot', { email: 'ada@example' }, 'email', 'email-invalid'],
+    ['email without local part', { email: '@example.com' }, 'email', 'email-invalid'],
+    ['email with spaces', { email: 'ada lovelace@example.com' }, 'email', 'email-invalid'],
+    ['email with two @', { email: 'ada@@example.com' }, 'email', 'email-invalid'],
+    ['empty message', { message: '' }, 'message', 'message-too-short'],
+    ['short message', { message: 'Too short.' }, 'message', 'message-too-short'],
+    [
+      'message short after trimming',
+      { message: `   ${'x'.repeat(19)}     ` },
+      'message',
+      'message-too-short',
+    ],
+  ] as const)('rejects %s', (_label, patch, field, code) => {
     const result = validateContact({ ...valid, ...patch });
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(Object.keys(result.errors)).toEqual([field]);
-    expect(result.errors[field]).toMatch(/\S/);
+    expect(result.errors).toEqual({ [field]: code });
   });
 
   it('reports every invalid field at once, in form order', () => {
@@ -56,6 +63,24 @@ describe('validateContact', () => {
     expect(validateContact({ name: 'A', email: 'a@b.co', message: 'x'.repeat(25) })).toEqual({
       ok: true,
     });
+  });
+});
+
+describe('validation messages', () => {
+  it('lists every error code validateContact can return', () => {
+    expect([...CONTACT_ERRORS].sort()).toEqual(
+      ['email-invalid', 'email-required', 'message-too-short', 'name-required'].sort(),
+    );
+  });
+
+  it.each(locales)('has a %s message for every error code', (locale) => {
+    for (const code of CONTACT_ERRORS) {
+      expect(ui[locale][`contact.error.${code}`].trim()).not.toBe('');
+    }
+  });
+
+  it.each(locales)('states the minimum message length in %s', (locale) => {
+    expect(ui[locale]['contact.error.message-too-short']).toContain(String(MESSAGE_MIN_LENGTH));
   });
 });
 

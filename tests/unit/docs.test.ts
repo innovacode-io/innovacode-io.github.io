@@ -102,6 +102,7 @@ describe('relative markdown links', () => {
         'docs/intro-animation.md',
         'docs/contact-form.md',
         'docs/seo-analytics.md',
+        'docs/i18n.md',
       ]),
     );
   });

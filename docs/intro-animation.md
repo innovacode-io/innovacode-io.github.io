@@ -9,7 +9,7 @@ Contract for the hero logo intro. Code and tests are listed in the router in [do
 - Type: Space Grotesk (headings, body), JetBrains Mono (terminal lines, labels).
 - The hero shows the logo inside a terminal-window card:
   - prompt line above the logo: `$ innovacode --init`
-  - status line below the logo: `✓ ready · AI engineering · forward deployed · delivery`
+  - status line below the logo: `✓ ready · AI engineering · forward deployed · delivery` (`intro.status` in [src/i18n/ui.ts](../src/i18n/ui.ts); Portuguese on `/pt-br/`, [docs/i18n.md](i18n.md))
 - The headline and CTA are never hidden. The intro sits inside the hero; it is not a full-screen overlay.
 
 ## Animation
@@ -36,7 +36,7 @@ Deviation from the approved mockup (brackets from 0.9s, wordmark from 1.15s, end
 - `playing`: the controller replaced `intro-pending` with `intro-playing` (which starts the CSS keyframes), set the `ic:intro` session flag and registered the skip listeners.
 - `done`: final layout; both classes removed, listeners removed.
 
-The closed-state rules exist only under `html.intro-pending` / `html.intro-playing`, which only scripts add. Without JS the logo renders in its final state. Only pages that pass `intro` to `BaseLayout` get the boot snippet (the home page); the controller ships with `LogoIntro`.
+The closed-state rules exist only under `html.intro-pending` / `html.intro-playing`, which only scripts add. Without JS the logo renders in its final state. Only pages that pass `intro` to `BaseLayout` get the boot snippet (the home pages, `/` and `/pt-br/`, which share the `ic:intro` flag); the controller ships with `LogoIntro`.
 
 ## Decision table
 

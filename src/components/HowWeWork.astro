@@ -1,15 +1,23 @@
 ---
 import { engagements, processSteps } from '../content/engagements';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
 ---
 
 <section id="work" aria-labelledby="work-title" class="border-t border-line-soft bg-surface-2">
   <div class="mx-auto max-w-page px-gutter py-section">
-    <p class="label">// how we work</p>
+    <p class="label">{t['work.label']}</p>
     <h2 id="work-title" class="mb-10 max-w-heading text-h2 font-semibold">
-      Start small, prove it, then scale what works.
+      {t['work.title']}
     </h2>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-5">
-      {engagements.map((engagement) => (
+      {engagements[locale].map((engagement) => (
         <article class="card flex flex-col gap-2.5 p-7">
           <p class="font-mono text-meta text-accent">{engagement.span}</p>
           <h3 class="text-h3-sm font-semibold">{engagement.title}</h3>
@@ -17,8 +25,11 @@ import { engagements, processSteps } from '../content/engagements';
         </article>
       ))}
     </div>
-    <ol aria-label="Process" class="mt-9 flex flex-wrap gap-2.5 font-mono text-label text-ink-2">
-      {processSteps.map((step, index) => (
+    <ol
+      aria-label={t['work.process']}
+      class="mt-9 flex flex-wrap gap-2.5 font-mono text-label text-ink-2"
+    >
+      {processSteps[locale].map((step, index) => (
         <li class="flex items-center gap-2.5">
           {index > 0 && (
             <span class="text-accent" aria-hidden="true">
