@@ -37,6 +37,18 @@ describe('aurora trail', () => {
     expect(trail).toEqual([]);
   });
 
+  it('fades by elapsed time, the same at any frame rate', () => {
+    const start = [{ x: 0, y: 0, life: 1 }];
+    let at60 = start;
+    for (let i = 0; i < 60; i += 1) at60 = decayTrail(at60, 1000 / 60);
+    let at120 = start;
+    for (let i = 0; i < 120; i += 1) at120 = decayTrail(at120, 1000 / 120);
+    const atOnce = decayTrail(start, 1000);
+    expect(at120[0].life).toBeCloseTo(at60[0].life, 6);
+    expect(atOnce[0].life).toBeCloseTo(at60[0].life, 6);
+    expect(decayTrail(start, -50)[0].life).toBe(1);
+  });
+
   it('reads theme colours as rgb triplets and rejects anything else', () => {
     expect(hexToRgb('#2f2cfc')).toBe('47,44,252');
     expect(hexToRgb(' #37FED0 ')).toBe('55,254,208');

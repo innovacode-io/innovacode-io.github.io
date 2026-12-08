@@ -6,12 +6,14 @@
 export interface TrailPoint {
   x: number;
   y: number;
-  /** 1 when added, multiplied by DECAY every frame; dropped below MIN_LIFE. */
+  /** 1 when added, multiplied by DECAY every 60 Hz frame (time-based); dropped below MIN_LIFE. */
   life: number;
 }
 
 export const MAX_POINTS = 60;
 export const DECAY = 0.97;
+/** One 60 Hz frame in ms: the unit of DECAY, so the fade lasts the same at any frame rate. */
+export const FRAME_MS = 1000 / 60;
 export const MIN_LIFE = 0.02;
 
 /** Only for a mouse or trackpad (hover and fine pointer), and never with reduced motion. */
@@ -23,9 +25,11 @@ export function addPoint(trail: readonly TrailPoint[], x: number, y: number): Tr
   return [...trail, { x, y, life: 1 }].slice(-MAX_POINTS);
 }
 
-export function decayTrail(trail: readonly TrailPoint[]): TrailPoint[] {
+/** Fades every point by the time elapsed since the last frame (default: one 60 Hz frame). */
+export function decayTrail(trail: readonly TrailPoint[], elapsedMs = FRAME_MS): TrailPoint[] {
+  const factor = DECAY ** (Math.max(0, elapsedMs) / FRAME_MS);
   return trail
-    .map((point) => ({ ...point, life: point.life * DECAY }))
+    .map((point) => ({ ...point, life: point.life * factor }))
     .filter((point) => point.life > MIN_LIFE);
 }
 

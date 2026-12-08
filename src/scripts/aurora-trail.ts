@@ -37,14 +37,17 @@ export function startAuroraTrail(): void {
 
   let trail: TrailPoint[] = [];
   let frame = 0;
+  let last = 0;
 
   const resize = (): void => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
   };
 
-  const draw = (): void => {
-    trail = decayTrail(trail);
+  const draw = (now: number): void => {
+    // Cap the step so a tab coming back from the background does not jump the whole fade.
+    trail = decayTrail(trail, last === 0 ? undefined : Math.min(now - last, 100));
+    last = now;
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.globalCompositeOperation = 'lighter';
@@ -58,6 +61,7 @@ export function startAuroraTrail(): void {
       ctx.fillRect(point.x - radius, point.y - radius, radius * 2, radius * 2);
     });
     frame = trail.length > 0 ? requestAnimationFrame(draw) : 0;
+    if (frame === 0) last = 0;
   };
 
   resize();
