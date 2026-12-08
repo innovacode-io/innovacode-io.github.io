@@ -181,4 +181,25 @@ test.describe('landing page', () => {
       expect(button.width).toBeLessThan(container.width / 2);
     }
   });
+
+  test('name, email and company fill the row like the message, name widest', async ({ page }) => {
+    await settle(page);
+    const box = async (id: string) => (await page.locator(`#${id}`).boundingBox())!;
+    const [name, email, company, message] = await Promise.all(
+      ['contact-name', 'contact-email', 'contact-company', 'contact-message'].map(box),
+    );
+    const right = (b: { x: number; width: number }) => b.x + b.width;
+    if ((page.viewportSize()?.width ?? 0) < 768) {
+      for (const field of [name, email, company]) {
+        expect(Math.abs(field.x - message.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(field.width - message.width)).toBeLessThanOrEqual(1);
+      }
+      return;
+    }
+    expect(Math.abs(name.x - message.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(right(company) - right(message))).toBeLessThanOrEqual(1);
+    expect(Math.abs(name.y - company.y)).toBeLessThanOrEqual(1);
+    expect(name.width).toBeGreaterThan(email.width);
+    expect(email.width).toBeGreaterThan(company.width);
+  });
 });

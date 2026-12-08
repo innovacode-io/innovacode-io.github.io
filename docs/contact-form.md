@@ -21,6 +21,8 @@ Contract for the contact form in the `#contact` section. Code and tests are list
 | `message` | `contact-message` | textarea        | Required; at least 20 characters after trimming. Native `required`, `minlength="20"`.                                                 |
 | `_gotcha` | `contact-gotcha`  | text (honeypot) | Visually hidden (`sr-only`) inside an `aria-hidden` wrapper labelled "Leave this field empty"; `tabindex="-1"`, `autocomplete="off"`. |
 
+Layout: from 768px name, email and company share one row in columns `5fr 4fr 3fr` (name widest, then email), spanning the same width as the message; below 768px every field and the submit button take the full width.
+
 Labels are mono lowercase ("name", "email", "company (optional)", "what are you working on?"). Every string on this page is the English copy; the Portuguese copy for `/pt-br/` lives under the same `contact.*` keys in [src/i18n/ui.ts](../src/i18n/ui.ts) ([docs/i18n.md](i18n.md)). Each required field has an error `<p id="<id>-error">`. Test hooks: `data-testid="contact-form"`, `contact-submit`, `contact-error`, `contact-success`.
 
 ## States
