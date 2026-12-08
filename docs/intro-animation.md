@@ -10,6 +10,7 @@ Contract for the hero logo intro. Code and tests are listed in the router in [do
 - The hero shows the logo inside a terminal-window card:
   - prompt line above the logo: `$ innovacode --init`
   - status line below the logo: `✓ ready · AI engineering · forward deployed · delivery` (`intro.status` in [src/i18n/ui.ts](../src/i18n/ui.ts); Portuguese on `/pt-br/`, [docs/i18n.md](i18n.md))
+- The hero logo uses the Aurora treatment from direction C: the bar under the `Λ` is a gradient of the old pulse-bar colours (`--color-aurora-red`, `-blue`, `-amber`, `-teal` in `@theme`, `#intro-aurora` in `Logo.astro`), and a radial glow (`.intro-burst`, a circle behind the brackets) bursts and settles at opacity 0.18. The header shows the same artwork as a static, decorative mark (`Logo variant="mark"`, teal bar, thickened strokes); the link around it is named `InnovaCode`.
 - The headline and CTA are never hidden. The intro sits inside the hero; it is not a full-screen overlay.
 
 ## Animation
@@ -24,6 +25,7 @@ Times are from the moment the controller swaps `intro-pending` for `intro-playin
 | 0 – 0.8s   | Brackets closed at the centre: `<` at `translateX(1100px)`, `>` at `translateX(-1100px)`. Wordmark hidden.                                                                                        |
 | 0.8 – 1.9s | Brackets slide to their final positions: `intro-open` / `intro-close`, 1.1s, `cubic-bezier(.7,0,.2,1)`, delay 0.8s.                                                                               |
 | 0.9 – 1.9s | Wordmark (`Innov`, `Λ` with accent bar, `Code/`) reveals from the centre: `intro-reveal`, `clip-path: inset(0 50% 0 50%)` → `inset(0)`, opacity 0 → 1, 1s, delay 0.9s, `cubic-bezier(.6,0,.2,1)`. |
+| 0.2 – 1.9s | Burst glow behind the logo: `intro-burst`, 1.7s ease-out, scale 0.15 → 0.25 → 1.25 → 1, opacity 0.9 → 1 → 0.45 → 0.18. Pending state: opacity 0. Reduced motion: settled (0.18).                  |
 | ~1.9s      | All animations finished; the controller sets `done`. Hard safety timeout: 2.5s after start.                                                                                                       |
 
 Deviation from the approved mockup (brackets from 0.9s, wordmark from 1.15s, ending 2.15s): every delay is shifted earlier so the timeline ends at 1.9s. CSS animations start on the frame after the class swap (measured +0.1s on mobile emulation), so this keeps `done` within the 2s budget. The budget is tested on the declared timeline (every intro animation's `endTime` ≤ 2000ms); wall-clock checks are loose because parallel test workers delay frames.

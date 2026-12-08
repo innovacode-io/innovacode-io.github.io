@@ -132,7 +132,7 @@ test.describe('Portuguese page', () => {
   test('the header keeps the logo and the call-to-action on one row', async ({ page }) => {
     await settle(page, '/pt-br/');
     const nav = page.locator('header nav');
-    const logo = (await nav.getByRole('link', { name: '<innovacode/>' }).boundingBox())!;
+    const logo = (await nav.getByRole('link', { name: 'InnovaCode' }).boundingBox())!;
     const cta = (await nav.getByRole('link', { name: pt['nav.bookCall'] }).boundingBox())!;
     expect(Math.abs(logo.y + logo.height / 2 - (cta.y + cta.height / 2))).toBeLessThanOrEqual(2);
   });

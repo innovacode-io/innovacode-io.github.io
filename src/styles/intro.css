@@ -11,6 +11,54 @@
   visibility: hidden;
 }
 
+/* Aurora bar under the Λ (approved direction C) and the glow that bursts behind the logo. */
+.aurora-stop-red {
+  stop-color: var(--color-aurora-red);
+}
+
+.aurora-stop-blue {
+  stop-color: var(--color-aurora-blue);
+}
+
+.aurora-stop-amber {
+  stop-color: var(--color-aurora-amber);
+}
+
+.aurora-stop-teal {
+  stop-color: var(--color-aurora-teal);
+}
+
+.burst-stop-core {
+  stop-color: var(--color-aurora-teal);
+  stop-opacity: 0.55;
+}
+
+.burst-stop-mid {
+  stop-color: var(--color-aurora-blue);
+  stop-opacity: 0.25;
+}
+
+.burst-stop-edge {
+  stop-color: var(--color-aurora-blue);
+  stop-opacity: 0;
+}
+
+.intro-burst {
+  opacity: 0.18;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+html.intro-pending .intro-burst {
+  opacity: 0;
+  transform: scale(0.15);
+}
+
+html.intro-playing .intro-burst {
+  animation: intro-burst 1.7s ease-out 0.2s both;
+}
+
 html:is(.intro-pending, .intro-playing) .intro-cursor {
   visibility: visible;
 }
@@ -75,6 +123,25 @@ html.intro-playing .intro-cursor {
   }
 }
 
+@keyframes intro-burst {
+  0% {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  40% {
+    transform: scale(0.25);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.25);
+    opacity: 0.45;
+  }
+  100% {
+    transform: none;
+    opacity: 0.18;
+  }
+}
+
 @keyframes intro-blink {
   50% {
     opacity: 0;
@@ -98,5 +165,9 @@ html.intro-playing .intro-cursor {
 
   html:is(.intro-pending, .intro-playing) .intro-cursor {
     visibility: hidden;
+  }
+
+  html:is(.intro-pending, .intro-playing) .intro-logo .intro-burst {
+    opacity: 0.18 !important;
   }
 }

@@ -136,4 +136,49 @@ test.describe('landing page', () => {
     expect(outline.style).not.toBe('none');
     expect(outline.width).toBeGreaterThan(0);
   });
+
+  test('the header shows the logo artwork, not text', async ({ page }) => {
+    await settle(page);
+    const home = page.locator('header nav').getByRole('link', { name: 'InnovaCode' });
+    await expect(home).toHaveAttribute('href', '#top');
+    const mark = home.locator('svg');
+    await expect(mark).toHaveAttribute('viewBox', '150 280 2690 430');
+    await expect(mark).toHaveAttribute('aria-hidden', 'true');
+    expect((await mark.boundingBox())!.height).toBeGreaterThanOrEqual(20);
+    await expect(home).not.toContainText('innovacode');
+  });
+
+  test('buttons are pills with hover and press feedback', async ({ page }) => {
+    await settle(page);
+    const styles = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.btn')]
+        .filter((element) => element.offsetParent !== null)
+        .map((element) => {
+          const style = getComputedStyle(element);
+          return {
+            label: element.textContent?.trim(),
+            radius: parseFloat(style.borderTopLeftRadius),
+            transition: style.transitionProperty,
+          };
+        }),
+    );
+    expect(styles.length).toBeGreaterThan(0);
+    for (const style of styles) {
+      expect(style.radius, style.label).toBeGreaterThanOrEqual(20);
+      expect(style.transition, style.label).toContain('transform');
+    }
+  });
+
+  test('the send button spans the form on mobile only', async ({ page }) => {
+    await settle(page);
+    const submit = page.getByTestId('contact-submit');
+    const form = page.locator('#contact form');
+    const [button, container] = [(await submit.boundingBox())!, (await form.boundingBox())!];
+    const mobile = (page.viewportSize()?.width ?? 0) < 768;
+    if (mobile) {
+      expect(Math.abs(button.width - container.width)).toBeLessThanOrEqual(1);
+    } else {
+      expect(button.width).toBeLessThan(container.width / 2);
+    }
+  });
 });

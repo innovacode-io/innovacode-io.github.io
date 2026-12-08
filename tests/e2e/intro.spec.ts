@@ -316,4 +316,12 @@ test.describe('logo intro', () => {
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('[data-testid="intro-logo"] title')).toHaveCount(0);
   });
+
+  test('the intro logo carries the aurora bar and the burst glow', async ({ page }) => {
+    await page.goto('/');
+    const logo = page.getByTestId('intro-logo');
+    await expect(logo.locator('[data-testid="intro-bar"]')).toHaveAttribute('fill', /^url\(#/);
+    await expect(logo.locator('linearGradient stop')).toHaveCount(4);
+    await expect(logo.getByTestId('intro-burst')).toHaveAttribute('aria-hidden', 'true');
+  });
 });
