@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Brackets mark from src/assets/logo.svg with the intro's teal cursor between them. -->
+  <rect width="64" height="64" rx="12" fill="#07090b"/>
+  <g transform="translate(8 12.8) scale(0.1)">
+    <path fill="#e8edf0" transform="translate(-206 -303.4)" d="M356.4 687.4L245.2 492.2l110.4-188.8h-43.2L206 481.8v20.8l106.4 184.8z"/>
+    <rect fill="#19c2c2" x="200" y="27" width="80" height="330"/>
+    <path fill="#e8edf0" transform="translate(-2305.2 -303.4)" d="M2678.4 687.4l106.4-184.8v-20.8l-106.4-178.4h-43.2l110.4 188.8-111.2 195.2z"/>
+  </g>
+</svg>

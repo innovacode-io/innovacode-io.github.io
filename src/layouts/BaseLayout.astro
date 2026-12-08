@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+// Same file the @font-face above points at (Vite emits it once). Preloaded so the h1 and hero copy
+// render in their final font early: a late swap shifts the hero (Lighthouse CLS budget, AGENTS.md Gates).
+import heroFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import '../styles/intro.css';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import Seo from '../components/Seo.astro';
+import { site } from '../config/site';
+import { getLocale, langTag, localizePath, ui, type Locale } from '../i18n/ui';
+import { buildCsp } from '../lib/csp';
+import { INTRO_BOOT_SNIPPET } from '../lib/intro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Page language (docs/i18n.md). Defaults to the locale of the URL. */
+  locale?: Locale;
+  /** Inline the intro boot snippet (docs/intro-animation.md). Only pages that render LogoIntro set it. */
+  intro?: boolean;
+  /** Error pages: robots noindex, no canonical (docs/seo-analytics.md). */
+  noindex?: boolean;
+}
+
+const {
+  locale = getLocale(Astro.url.pathname),
+  title = site.name,
+  description = ui[locale]['meta.description'],
+  intro = false,
+  noindex = false,
+} = Astro.props;
+// Normalised page path (`/pt-br` → `/pt-br/`) for the canonical and hreflang links.
+const path = localizePath(Astro.url.pathname, locale);
+// The policy hashes the boot snippet; it must come before any script it governs.
+const csp = buildCsp({ bootSnippet: INTRO_BOOT_SNIPPET });
+---
+
+<!doctype html>
+<html lang={langTag[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    {intro && <script is:inline set:html={INTRO_BOOT_SNIPPET} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={heroFont} as="font" type="font/woff2" crossorigin />
+    <Seo title={title} description={description} path={path} locale={locale} noindex={noindex} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body class="min-h-dvh antialiased">
+    <slot />
+    <ConsentBanner locale={locale} />
+  </body>
+</html>

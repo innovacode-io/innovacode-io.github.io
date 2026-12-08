@@ -1,0 +1,102 @@
+/*
+ * Logo intro (contract: docs/intro-animation.md).
+ * The closed state lives only under html.intro-pending / html.intro-playing, which only the
+ * boot snippet and controller add, so without JS the logo renders in its final state.
+ * Timeline ends at 1.9s so the first-frame start latency still lands inside the 2s budget.
+ * CSS px in transforms on SVG children are user units of the viewBox.
+ */
+
+.intro-cursor {
+  fill: var(--color-accent);
+  visibility: hidden;
+}
+
+html:is(.intro-pending, .intro-playing) .intro-cursor {
+  visibility: visible;
+}
+
+html.intro-pending .intro-bracket-open {
+  transform: translateX(1100px);
+}
+
+html.intro-pending .intro-bracket-close {
+  transform: translateX(-1100px);
+}
+
+html.intro-pending .intro-wordmark {
+  clip-path: inset(0 50% 0 50%);
+  opacity: 0;
+}
+
+html.intro-playing .intro-bracket-open {
+  animation: intro-open 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.8s both;
+}
+
+html.intro-playing .intro-bracket-close {
+  animation: intro-close 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.8s both;
+}
+
+html.intro-playing .intro-wordmark {
+  animation: intro-reveal 1s cubic-bezier(0.6, 0, 0.2, 1) 0.9s both;
+}
+
+html.intro-playing .intro-cursor {
+  animation:
+    intro-blink 0.3s steps(1) 0s 3 both,
+    intro-gone 0.2s 0.9s both;
+}
+
+@keyframes intro-open {
+  from {
+    transform: translateX(1100px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes intro-close {
+  from {
+    transform: translateX(-1100px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes intro-reveal {
+  from {
+    clip-path: inset(0 50% 0 50%);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+
+@keyframes intro-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Second guard: the boot snippet already skips the intro with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html:is(.intro-pending, .intro-playing) .intro-logo * {
+    animation: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+
+  html:is(.intro-pending, .intro-playing) .intro-cursor {
+    visibility: hidden;
+  }
+}
