@@ -206,11 +206,23 @@ test.describe('logo intro', () => {
     await context.close();
   });
 
-  test('a reload in the same session skips the intro', async ({ page }) => {
+  test('a reload in the same session plays the intro again', async ({ page }) => {
     await page.goto('/');
     await waitForState(page, 'done');
     await recordStates(page);
     await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitForState(page, 'done');
+    expect(
+      (await page.evaluate(() => window.__introLog ?? [])).map((entry) => entry.state),
+    ).toEqual(['pending', 'playing', 'done']);
+  });
+
+  test('switching language in the same session skips the intro', async ({ page }) => {
+    await page.goto('/');
+    await waitForState(page, 'done');
+    await recordStates(page);
+    await page.getByTestId('lang-switch').click();
+    await page.waitForURL('**/pt-br/');
     await expect(page.locator('html')).toHaveAttribute('data-intro-state', 'done');
     await page.waitForLoadState('load');
     expect(await introAnimationCount(page)).toBe(0);

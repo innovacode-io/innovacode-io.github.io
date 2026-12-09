@@ -10,7 +10,7 @@ The intro opens the closed `<` `>` brackets of the logo to reveal "InnovaCode". 
 
 ## Decision
 
-CSS keyframes under `html.intro-pending` and `html.intro-playing`, started by a small module (`src/scripts/intro-controller.ts`). A boot snippet under 600 bytes (`INTRO_BOOT_SNIPPET`) runs inline before the first paint to add `intro-pending`; its SHA-256 hash goes into the CSP. The intro plays once per session (`sessionStorage` key `ic:intro`), skips on key, click, tap or scroll, and ends within 2 s. Contract: [intro-animation.md](../intro-animation.md).
+CSS keyframes under `html.intro-pending` and `html.intro-playing`, started by a small module (`src/scripts/intro-controller.ts`). A boot snippet under 600 bytes (`INTRO_BOOT_SNIPPET`) runs inline before the first paint to add `intro-pending`; its SHA-256 hash goes into the CSP. The intro plays once per session (`sessionStorage` key `ic:intro`; since 2026-12-09 also on every reload, see [intro-animation.md](../intro-animation.md)), skips on key, click, tap or scroll, and ends within 2 s. Contract: [intro-animation.md](../intro-animation.md).
 
 ## Alternatives considered
 

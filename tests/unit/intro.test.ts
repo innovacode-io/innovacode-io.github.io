@@ -4,6 +4,8 @@ import { INTRO_BOOT_SNIPPET, INTRO_KEY, shouldPlayIntro } from '../../src/lib/in
 interface FakeEnv {
   reducedMotion: boolean;
   storage: 'empty' | 'played' | 'throws';
+  /** Navigation type of the page load; 'missing' when the browser has no navigation entry. */
+  navigation?: 'navigate' | 'reload' | 'back_forward' | 'missing';
 }
 
 interface BootResult {
@@ -16,7 +18,7 @@ interface FakeRoot {
   attributes: Map<string, string>;
 }
 
-function bootSnippet({ reducedMotion, storage }: FakeEnv): FakeRoot {
+function bootSnippet({ reducedMotion, storage, navigation = 'navigate' }: FakeEnv): FakeRoot {
   const classes = new Set<string>();
   const attributes = new Map<string, string>();
   const documentElement = {
@@ -38,17 +40,22 @@ function bootSnippet({ reducedMotion, storage }: FakeEnv): FakeRoot {
       };
     },
   };
+  const performance = {
+    getEntriesByType: (type: string) =>
+      type === 'navigation' && navigation !== 'missing' ? [{ type: navigation }] : [],
+  };
   const run = new Function(
     'window',
     'document',
     'sessionStorage',
     'matchMedia',
+    'performance',
     INTRO_BOOT_SNIPPET,
   );
   const sessionStorageProxy = {
     getItem: (key: string) => fakeWindow.sessionStorage.getItem(key),
   };
-  run(fakeWindow, { documentElement }, sessionStorageProxy, fakeWindow.matchMedia);
+  run(fakeWindow, { documentElement }, sessionStorageProxy, fakeWindow.matchMedia, performance);
   return { classes, attributes };
 }
 
@@ -62,14 +69,16 @@ function runSnippet(env: FakeEnv): BootResult {
 
 describe('shouldPlayIntro', () => {
   it.each([
-    { reducedMotion: false, alreadyPlayed: false, expected: true },
-    { reducedMotion: true, alreadyPlayed: false, expected: false },
-    { reducedMotion: false, alreadyPlayed: true, expected: false },
-    { reducedMotion: true, alreadyPlayed: true, expected: false },
+    { reducedMotion: false, alreadyPlayed: false, isReload: false, expected: true },
+    { reducedMotion: true, alreadyPlayed: false, isReload: false, expected: false },
+    { reducedMotion: false, alreadyPlayed: true, isReload: false, expected: false },
+    { reducedMotion: true, alreadyPlayed: true, isReload: false, expected: false },
+    { reducedMotion: false, alreadyPlayed: true, isReload: true, expected: true },
+    { reducedMotion: true, alreadyPlayed: true, isReload: true, expected: false },
   ])(
-    'reducedMotion=$reducedMotion alreadyPlayed=$alreadyPlayed → $expected',
-    ({ reducedMotion, alreadyPlayed, expected }) => {
-      expect(shouldPlayIntro({ reducedMotion, alreadyPlayed })).toBe(expected);
+    'reducedMotion=$reducedMotion alreadyPlayed=$alreadyPlayed isReload=$isReload → $expected',
+    ({ expected, ...conditions }) => {
+      expect(shouldPlayIntro(conditions)).toBe(expected);
     },
   );
 });
@@ -98,6 +107,30 @@ describe('INTRO_BOOT_SNIPPET', () => {
     { reducedMotion: true, storage: 'played' },
   ] as const)('is done at once when reducedMotion=$reducedMotion storage=$storage', (env) => {
     expect(runSnippet(env)).toEqual({ classes: [], state: 'done' });
+  });
+
+  it('plays again on a reload after it has played', () => {
+    expect(runSnippet({ reducedMotion: false, storage: 'played', navigation: 'reload' })).toEqual({
+      classes: ['intro-pending'],
+      state: 'pending',
+    });
+  });
+
+  it.each(['back_forward', 'missing'] as const)(
+    'is done at once after it has played when navigation=%s',
+    (navigation) => {
+      expect(runSnippet({ reducedMotion: false, storage: 'played', navigation })).toEqual({
+        classes: [],
+        state: 'done',
+      });
+    },
+  );
+
+  it('never plays on a reload with reduced motion', () => {
+    expect(runSnippet({ reducedMotion: true, storage: 'played', navigation: 'reload' })).toEqual({
+      classes: [],
+      state: 'done',
+    });
   });
 
   it('still plays when sessionStorage throws', () => {
