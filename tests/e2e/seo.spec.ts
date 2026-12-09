@@ -141,6 +141,21 @@ test.describe('SEO metadata', () => {
 });
 
 test.describe('crawler files', () => {
+  test('llms.txt describes the site for agents with absolute links', async ({ request }) => {
+    const llms = await text(request, '/llms.txt');
+    expect(llms.startsWith('# InnovaCode\n\n> ')).toBe(true);
+    expect(llms).toContain('## When to use this site');
+    expect(llms).toContain(`(${ORIGIN}/pt-br/)`);
+    expect(llms).not.toMatch(OLD_ORIGIN);
+  });
+
+  test('security.txt names a contact and a future expiry', async ({ request }) => {
+    const body = await text(request, '/.well-known/security.txt');
+    expect(body).toContain('Contact: mailto:hello@innovacode.io');
+    const expires = new Date(body.match(/^Expires: (.+)$/m)?.[1] ?? '');
+    expect(expires.getTime()).toBeGreaterThan(Date.now());
+  });
+
   test('robots.txt allows crawling and points at the sitemap index', async ({ request }) => {
     const robots = await text(request, '/robots.txt');
     expect(robots).toMatch(/^User-agent: \*$/m);
