@@ -58,7 +58,8 @@ for (const path of [...homePages, '/this-page-does-not-exist']) {
       .filter(([, attributes = '']) => !/\ssrc=/.test(attributes))
       .filter(([, attributes = '']) => !/type="application\/ld\+json"/.test(attributes));
     for (const [, , body] of inline) expect(policy).toContain(sha256(body));
-    if (homePages.includes(path)) expect(inline).toHaveLength(1);
+    // The theme boot snippet runs on every page; the intro snippet only where the intro plays.
+    expect(inline).toHaveLength(homePages.includes(path) ? 2 : 1);
 
     expect(html).not.toMatch(/<style[\s>]/);
     expect(html).not.toMatch(/\sstyle=/);

@@ -19,5 +19,6 @@ One file per decision that changes a boundary, a dependency, an external service
 | 0011 | [Gate every deploy on the full test suite and performance budgets](0011-quality-gates-and-budgets.md)                     | accepted | 2026-12-07 |
 | 0012 | [Add a desktop-only aurora trail background with a time-based fade](0012-desktop-aurora-trail.md)                         | accepted | 2026-12-08 |
 | 0013 | [Keep AGENTS.md and .agents/ as the one source of agent instructions](0013-one-source-for-agent-instructions.md)          | accepted | 2026-12-08 |
+| 0014 | [Offer a light theme next to the dark one, with a crossfade toggle](0014-light-and-dark-theme.md)                         | accepted | 2026-12-09 |
 
 Add a record: copy [0000-template.md](0000-template.md) to the next number, fill it in, and add a row here in the same change.

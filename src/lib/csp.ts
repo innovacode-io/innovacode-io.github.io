@@ -19,14 +19,17 @@ export function scriptHash(source: string): string {
 }
 
 export interface CspOptions {
-  /** The only inline script on the site: INTRO_BOOT_SNIPPET from src/lib/intro.ts. */
-  bootSnippet: string;
+  /**
+   * The only inline scripts on the site, run before first paint: THEME_BOOT_SNIPPET
+   * (src/lib/theme.ts, every page) and INTRO_BOOT_SNIPPET (src/lib/intro.ts, pages with the intro).
+   */
+  bootSnippets: readonly string[];
 }
 
-export function buildCsp({ bootSnippet }: CspOptions): string {
+export function buildCsp({ bootSnippets }: CspOptions): string {
   const directives: [string, ...string[]][] = [
     ['default-src', "'self'"],
-    ['script-src', "'self'", scriptHash(bootSnippet), GTAG_SCRIPTS],
+    ['script-src', "'self'", ...bootSnippets.map(scriptHash), GTAG_SCRIPTS],
     ['style-src', "'self'"],
     ['img-src', "'self'", 'data:', GA[0], 'https://*.googletagmanager.com'],
     ['font-src', "'self'"],

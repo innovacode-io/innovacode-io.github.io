@@ -24,6 +24,8 @@ const en = {
 
   'lang.short': 'EN',
   'lang.switchTo': 'EN, Read in English',
+  'theme.toLight': 'Switch to light theme',
+  'theme.toDark': 'Switch to dark theme',
 
   'header.skip': 'Skip to content',
   'header.navLabel': 'Main',
@@ -103,6 +105,8 @@ const ptBr: UiStrings = {
 
   'lang.short': 'PT',
   'lang.switchTo': 'PT, Ler em português',
+  'theme.toLight': 'Mudar para o tema claro',
+  'theme.toDark': 'Mudar para o tema escuro',
 
   'header.skip': 'Pular para o conteúdo',
   'header.navLabel': 'Principal',
