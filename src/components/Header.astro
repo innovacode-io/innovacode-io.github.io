@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { bookCall, nav } from '../config/site';
 import { langTag, localizePath, otherLocale, ui, type Locale } from '../i18n/ui';
 
@@ -48,6 +49,10 @@ const switchHref = localizePath(Astro.url.pathname, target);
         >
           {ui[target]['lang.short']}
         </a>
+      </li>
+      <!-- Desktop only: on phones the header has no room; the footer carries the toggle there. -->
+      <li class="hidden md:block">
+        <ThemeToggle locale={locale} />
       </li>
     </ul>
     <a href={bookCall.href} class="btn btn-primary ml-auto md:ml-0">

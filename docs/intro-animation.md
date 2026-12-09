@@ -58,7 +58,7 @@ Skip triggers: `keydown`, `pointerdown`, `wheel`, `touchstart` on `window` (once
 
 ## Boot snippet
 
-- `INTRO_BOOT_SNIPPET` in `src/lib/intro.ts`, inlined in `<head>` by `BaseLayout` with `<script is:inline set:html>`. Under 600 bytes; the only inline script allowed.
+- `INTRO_BOOT_SNIPPET` in `src/lib/intro.ts`, inlined in `<head>` by `BaseLayout` with `<script is:inline set:html>`. Under 600 bytes; with the theme boot snippet ([theme.md](theme.md)), one of the two inline scripts allowed.
 - Mirrors `shouldPlayIntro`: if motion is allowed and `sessionStorage` lacks `ic:intro`, it adds `intro-pending` and `data-intro-state="pending"`; otherwise `data-intro-state="done"`.
 - Fallback: when it adds `intro-pending` it also sets a `setTimeout` of `INTRO_FALLBACK_MS` (3000ms). If `<html>` still has `intro-pending` then, it removes the class and sets `data-intro-state="done"`, so a blocked or failed controller never leaves the logo hidden. It acts only on `intro-pending`: once the controller has swapped it for `intro-playing`, the timer does nothing. A controller that loads after the fallback sees no `intro-pending` and just marks `done`.
 - Its SHA-256 hash goes into the CSP: `buildCsp` in [src/lib/csp.ts](../src/lib/csp.ts) hashes `INTRO_BOOT_SNIPPET` at build time ([docs/seo-analytics.md](seo-analytics.md)). The CSP meta sits before it in `<head>`.

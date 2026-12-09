@@ -13,6 +13,7 @@ import { site } from '../config/site';
 import { getLocale, langTag, localizePath, ui, type Locale } from '../i18n/ui';
 import { buildCsp } from '../lib/csp';
 import { INTRO_BOOT_SNIPPET } from '../lib/intro';
+import { THEME_BOOT_SNIPPET } from '../lib/theme';
 
 interface Props {
   title?: string;
@@ -34,8 +35,8 @@ const {
 } = Astro.props;
 // Normalised page path (`/pt-br` → `/pt-br/`) for the canonical and hreflang links.
 const path = localizePath(Astro.url.pathname, locale);
-// The policy hashes the boot snippet; it must come before any script it governs.
-const csp = buildCsp({ bootSnippet: INTRO_BOOT_SNIPPET });
+// The policy hashes both boot snippets; it must come before any script it governs.
+const csp = buildCsp({ bootSnippets: [THEME_BOOT_SNIPPET, INTRO_BOOT_SNIPPET] });
 ---
 
 <!doctype html>
@@ -43,6 +44,7 @@ const csp = buildCsp({ bootSnippet: INTRO_BOOT_SNIPPET });
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content={csp} />
+    <script is:inline set:html={THEME_BOOT_SNIPPET} />
     {intro && <script is:inline set:html={INTRO_BOOT_SNIPPET} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={heroFont} as="font" type="font/woff2" crossorigin />

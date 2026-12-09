@@ -41,7 +41,12 @@ test.describe('SEO metadata', () => {
       'content',
       'summary_large_image',
     );
-    await expect(head.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#07090b');
+    await expect(
+      head.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]'),
+    ).toHaveAttribute('content', '#07090b');
+    await expect(
+      head.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]'),
+    ).toHaveAttribute('content', '#f6f8f9');
     await expect(head.locator('meta[name="robots"]')).toHaveAttribute(
       'content',
       'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',

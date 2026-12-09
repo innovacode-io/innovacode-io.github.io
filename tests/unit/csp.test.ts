@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { buildCsp, scriptHash } from '../../src/lib/csp';
 import { INTRO_BOOT_SNIPPET } from '../../src/lib/intro';
+import { THEME_BOOT_SNIPPET } from '../../src/lib/theme';
 
 function directives(policy: string): Map<string, string[]> {
   return new Map(
@@ -14,17 +15,21 @@ function directives(policy: string): Map<string, string[]> {
 }
 
 describe('content security policy', () => {
-  const policy = buildCsp({ bootSnippet: INTRO_BOOT_SNIPPET });
+  const policy = buildCsp({ bootSnippets: [THEME_BOOT_SNIPPET, INTRO_BOOT_SNIPPET] });
   const parsed = directives(policy);
-  const bootHash = `'sha256-${createHash('sha256').update(INTRO_BOOT_SNIPPET, 'utf8').digest('base64')}'`;
+  const hash = (source: string) =>
+    `'sha256-${createHash('sha256').update(source, 'utf8').digest('base64')}'`;
+  const bootHash = hash(INTRO_BOOT_SNIPPET);
+  const themeHash = hash(THEME_BOOT_SNIPPET);
 
   it('hashes a script as a CSP source expression', () => {
     expect(scriptHash(INTRO_BOOT_SNIPPET)).toBe(bootHash);
   });
 
-  it('allows only self, the boot snippet hash and the gtag.js path in script-src', () => {
+  it('allows only self, the two boot snippet hashes and the gtag.js path in script-src', () => {
     expect(parsed.get('script-src')).toEqual([
       "'self'",
+      themeHash,
       bootHash,
       'https://www.googletagmanager.com/gtag/',
     ]);
@@ -74,6 +79,8 @@ describe('content security policy', () => {
   });
 
   it('changes when the snippet changes', () => {
-    expect(buildCsp({ bootSnippet: `${INTRO_BOOT_SNIPPET};` })).not.toBe(policy);
+    expect(buildCsp({ bootSnippets: [THEME_BOOT_SNIPPET, `${INTRO_BOOT_SNIPPET};`] })).not.toBe(
+      policy,
+    );
   });
 });

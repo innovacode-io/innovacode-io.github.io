@@ -63,7 +63,7 @@ Nothing from Google loads until the visitor accepts.
 GitHub Pages cannot set response headers, so the policy is a `<meta http-equiv="Content-Security-Policy">` placed right after `<meta charset>` in [BaseLayout](../src/layouts/BaseLayout.astro), before the intro boot snippet. It is built at build time by `buildCsp({ bootSnippet })` in [src/lib/csp.ts](../src/lib/csp.ts):
 
 ```
-default-src 'self'; script-src 'self' 'sha256-<INTRO_BOOT_SNIPPET>' https://www.googletagmanager.com/gtag/;
+default-src 'self'; script-src 'self' 'sha256-<THEME_BOOT_SNIPPET>' 'sha256-<INTRO_BOOT_SNIPPET>' https://www.googletagmanager.com/gtag/;
 style-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com;
 font-src 'self'; connect-src 'self' https://formspree.io https://*.google-analytics.com
 https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self' https://formspree.io;
@@ -73,7 +73,7 @@ base-uri 'self'; object-src 'none'; frame-src 'none'; manifest-src 'self'
 - No `'unsafe-inline'`, `'unsafe-eval'` or `'unsafe-hashes'`.
 - `script-src` allows Google Tag Manager only under `/gtag/`, the path of `gtag/js`. Other scripts on that host (for example `/gtm.js` containers, which can inject arbitrary tags) are blocked. Images and requests still use the wider `*.googletagmanager.com` in `img-src` and `connect-src`.
 - No `upgrade-insecure-requests`: GitHub Pages serves `github.io` over HTTPS only (HSTS preloaded) and every URL on the site is relative or `https:`, so it would change nothing in production. WebKit (Safari) applies it even to `http://localhost` and `http://127.0.0.1`, which upgrades every CSS, font and script request of a local build to `https:` and fails them (e2e `webkit` project, `npm run preview` in Safari).
-- The only inline executable script is the intro boot snippet ([docs/intro-animation.md](intro-animation.md)). Its hash is computed with `node:crypto` from `INTRO_BOOT_SNIPPET`, so an edit to the snippet updates the policy automatically; the e2e test hashes the bytes in the served HTML.
+- The only inline executable scripts are the theme boot snippet ([docs/theme.md](theme.md)) and the intro boot snippet ([docs/intro-animation.md](intro-animation.md)). Their hashes are computed with `node:crypto` from `THEME_BOOT_SNIPPET` and `INTRO_BOOT_SNIPPET`, so an edit to either updates the policy automatically; the e2e test hashes the bytes in the served HTML.
 - `style-src 'self'` also blocks `style=""` attributes and `<style>` elements. `astro.config.mjs` sets `build.inlineStylesheets: 'never'` and `vite.build.assetsInlineLimit: 0`; style with classes in CSS files only. SVG presentation attributes (`fill=`) are fine. Setting `element.style` from a bundled script is allowed (CSSOM is not covered).
 - Adding a third-party origin: add it to the right directive in `buildCsp` (and its constant at the top of the file), extend [tests/unit/csp.test.ts](../tests/unit/csp.test.ts), and mock it in e2e.
 

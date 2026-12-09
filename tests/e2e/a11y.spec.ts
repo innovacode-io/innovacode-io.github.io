@@ -26,8 +26,12 @@ async function settle(page: Page, path: string): Promise<void> {
   });
 }
 
-for (const path of ['/', '/pt-br/', '/this-page-does-not-exist']) {
-  test(`${path} has no serious or critical axe violations`, async ({ page }) => {
+// Both themes (docs/theme.md): the system setting picks the theme on a first visit.
+for (const [path, scheme] of ['/', '/pt-br/', '/this-page-does-not-exist'].flatMap((p) =>
+  (['dark', 'light'] as const).map((c) => [p, c] as const),
+)) {
+  test(`${path} has no serious or critical axe violations (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
     await settle(page, path);
     // Full page, WCAG A/AA rules (color-contrast included).
     const results = await new AxeBuilder({ page })
@@ -36,7 +40,10 @@ for (const path of ['/', '/pt-br/', '/this-page-does-not-exist']) {
     expect(blockingViolations(results)).toEqual([]);
   });
 
-  test(`${path} text meets colour contrast against the page tokens`, async ({ page }) => {
+  test(`${path} text meets colour contrast against the page tokens (${scheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme });
     await settle(page, path);
     // The body grid is a background-image, so axe can only mark text over it "needs review".
     // Its 1px lines use --color-grid, a hair lighter than --color-bg; drop them and check every
