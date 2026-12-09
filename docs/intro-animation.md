@@ -42,13 +42,14 @@ The closed-state rules exist only under `html.intro-pending` / `html.intro-playi
 
 ## Decision table
 
-| Condition                                                     | Result                           |
-| ------------------------------------------------------------- | -------------------------------- |
-| `prefers-reduced-motion: reduce`                              | `done` immediately, no animation |
-| Already played this session (`sessionStorage` key `ic:intro`) | `done` immediately               |
-| JS disabled                                                   | Final state (no `intro-pending`) |
-| Controller module blocked or failed (still `pending` at 3s)   | `done` via the boot fallback     |
-| Otherwise                                                     | Play, then set `ic:intro`        |
+| Condition                                                                      | Result                           |
+| ------------------------------------------------------------------------------ | -------------------------------- |
+| `prefers-reduced-motion: reduce`                                               | `done` immediately, no animation |
+| Already played this session (`sessionStorage` key `ic:intro`) and not a reload | `done` immediately               |
+| Reload (performance navigation type `reload`)                                  | Play again                       |
+| JS disabled                                                                    | Final state (no `intro-pending`) |
+| Controller module blocked or failed (still `pending` at 3s)                    | `done` via the boot fallback     |
+| Otherwise                                                                      | Play, then set `ic:intro`        |
 
 Skip triggers: `keydown`, `pointerdown`, `wheel`, `touchstart` on `window` (once, passive) call `finish()` on every intro animation, so `done` follows within a frame.
 
@@ -59,7 +60,7 @@ Skip triggers: `keydown`, `pointerdown`, `wheel`, `touchstart` on `window` (once
 ## Boot snippet
 
 - `INTRO_BOOT_SNIPPET` in `src/lib/intro.ts`, inlined in `<head>` by `BaseLayout` with `<script is:inline set:html>`. Under 600 bytes; with the theme boot snippet ([theme.md](theme.md)), one of the two inline scripts allowed.
-- Mirrors `shouldPlayIntro`: if motion is allowed and `sessionStorage` lacks `ic:intro`, it adds `intro-pending` and `data-intro-state="pending"`; otherwise `data-intro-state="done"`.
+- Mirrors `shouldPlayIntro`: if motion is allowed and either the page was reloaded (`performance.getEntriesByType('navigation')[0].type === 'reload'`) or `sessionStorage` lacks `ic:intro`, it adds `intro-pending` and `data-intro-state="pending"`; otherwise `data-intro-state="done"`.
 - Fallback: when it adds `intro-pending` it also sets a `setTimeout` of `INTRO_FALLBACK_MS` (3000ms). If `<html>` still has `intro-pending` then, it removes the class and sets `data-intro-state="done"`, so a blocked or failed controller never leaves the logo hidden. It acts only on `intro-pending`: once the controller has swapped it for `intro-playing`, the timer does nothing. A controller that loads after the fallback sees no `intro-pending` and just marks `done`.
 - Its SHA-256 hash goes into the CSP: `buildCsp` in [src/lib/csp.ts](../src/lib/csp.ts) hashes `INTRO_BOOT_SNIPPET` at build time ([docs/seo-analytics.md](seo-analytics.md)). The CSP meta sits before it in `<head>`.
 
@@ -85,13 +86,14 @@ CSS hooks: `.intro-logo`, `.intro-bracket-open`, `.intro-bracket-close`, `.intro
 
 ## Tests
 
-- Unit (`tests/unit/intro.test.ts`): `shouldPlayIntro` truth table; boot snippet parses, uses `ic:intro`, stays under 600 bytes, and sets the right class/state against a fake `document`, `matchMedia` and `sessionStorage` (including storage that throws); with fake timers, the 3s fallback moves `pending` to `done`, leaves a `playing` intro alone and is not scheduled when the intro is skipped at boot.
+- Unit (`tests/unit/intro.test.ts`): `shouldPlayIntro` truth table; boot snippet parses, uses `ic:intro`, stays under 600 bytes, and sets the right class/state against a fake `document`, `matchMedia`, `sessionStorage` (including storage that throws) and navigation entry (reload plays again; back and forward or a missing entry do not); with fake timers, the 3s fallback moves `pending` to `done`, leaves a `playing` intro alone and is not scheduled when the intro is skipped at boot.
 - E2E (`tests/e2e/intro.spec.ts`), on `chromium-desktop`, `mobile-chrome` and `webkit`:
   - first visit goes `pending → playing → done`, the declared timeline ends by 2s, wall clock done ≤ 3.5s after navigation and ≤ 2.6s after start; final bracket and wordmark boxes match the reduced-motion layout within 1px; wordmark unclipped and opaque; cursor hidden;
   - paused mid-animation, the bracket gap is smaller than the final gap;
   - h1 and "Start a project" are visible and in the viewport while `playing`;
   - reduced motion is `done` at DOMContentLoaded with no intro animations;
-  - a reload in the same session is `done` with no intro animations;
+  - a reload in the same session plays again (`pending → playing → done`);
+  - switching language in the same session is `done` with no intro animations;
   - `keydown`, `pointerdown` and `wheel` right after `playing` reach `done` less than 1s after the trigger and before the ~1.9s natural end (waits up to 1s);
   - with the controller chunk blocked (`page.route('**/_astro/LogoIntro*')`), the page goes `pending → done` within 4s and lands on the final bracket and wordmark boxes;
   - JS disabled renders the final layout;

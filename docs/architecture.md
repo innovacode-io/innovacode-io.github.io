@@ -33,7 +33,7 @@ The marketing site of InnovaCode: one landing page in English (`/`) and Brazilia
 ## Data flow
 
 1. Build: Astro renders both locales to static HTML in `dist/`, hashes the intro boot snippet into the CSP and writes the sitemap.
-2. Page load: the boot snippet decides whether the intro plays (`sessionStorage` key `ic:intro`, reduced motion). Fonts and assets come from the same origin.
+2. Page load: the boot snippet decides whether the intro plays (`sessionStorage` key `ic:intro`, reload, reduced motion). Fonts and assets come from the same origin.
 3. Consent: the banner stores `granted` or `denied` in `localStorage` (`ic:consent`). Only `granted` loads `gtag.js` from Google.
 4. Contact: without JavaScript the form posts to Formspree natively. With JavaScript, `contact-form.ts` validates, posts with `fetch` and shows the result in place. Formspree forwards to hello@innovacode.io.
 
