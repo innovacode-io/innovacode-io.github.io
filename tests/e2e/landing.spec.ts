@@ -137,14 +137,15 @@ test.describe('landing page', () => {
     expect(outline.width).toBeGreaterThan(0);
   });
 
-  test('the header shows the logo artwork, not text', async ({ page }) => {
+  test('the header shows the logo artwork, not text', async ({ page, isMobile }) => {
     await settle(page);
     const home = page.locator('header nav').getByRole('link', { name: 'InnovaCode' });
     await expect(home).toHaveAttribute('href', '#top');
     const mark = home.locator('svg');
     await expect(mark).toHaveAttribute('viewBox', '150 280 2690 430');
     await expect(mark).toHaveAttribute('aria-hidden', 'true');
-    expect((await mark.boundingBox())!.height).toBeGreaterThanOrEqual(20);
+    // Phones use a 16px wordmark so the theme toggle fits on the first row (docs/theme.md).
+    expect((await mark.boundingBox())!.height).toBeGreaterThanOrEqual(isMobile ? 16 : 20);
     await expect(home).not.toContainText('innovacode');
   });
 
