@@ -35,17 +35,28 @@ test.describe('light and dark theme', () => {
     ).toBe('light');
   });
 
-  test('puts the toggle in the header on desktop and in the footer on phones', async ({
-    page,
-    isMobile,
-  }) => {
-    await open(page);
-    const inHeader = page.locator('header [data-theme-toggle]');
-    const inFooter = page.locator('footer [data-theme-toggle]');
+  for (const path of ['/', '/pt-br/']) {
+    test(`puts one visible toggle in the header on desktop and on phones (${path})`, async ({
+      page,
+      isMobile,
+    }) => {
+      await open(page, path);
+      const visible = page.locator('header [data-theme-toggle]:visible');
 
-    await expect(isMobile ? inFooter : inHeader).toBeVisible();
-    await expect(isMobile ? inHeader : inFooter).toBeHidden();
-  });
+      await expect(visible).toHaveCount(1);
+      await expect(page.locator('footer [data-theme-toggle]')).toHaveCount(0);
+
+      if (isMobile) {
+        // Phones: first row, between the wordmark and the call button, inside the viewport.
+        const toggle = await visible.boundingBox();
+        const book = await page.locator('header .btn-primary:visible').boundingBox();
+        expect(
+          toggle && book && Math.abs(toggle.y + toggle.height / 2 - (book.y + book.height / 2)),
+        ).toBeLessThan(2);
+        expect(book && book.x + book.width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+      }
+    });
+  }
 
   test('the toggle switches the theme and remembers it across pages', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
